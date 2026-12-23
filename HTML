@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The Borough Table — a food atlas exploring New York City's neighbourhoods, cuisines and immigrant communities.">
+  <title>The Borough Table | NYC Food Atlas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="#home">
+      <span class="brand-name">The Borough Table</span>
+      <span class="brand-subtitle">A New York City Food Atlas</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#explore">Explore map</a>
+      <a href="#cuisines">Cuisines</a>
+      <a href="#about">About us</a>
+      <a href="#reviews">Reviews</a>
+    </nav>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Food · Place · People</p>
+        <h1>A city told through<br>its neighbourhoods.</h1>
+        <p class="hero-description">
+          New York's food culture is a map of the world. Explore the
+          neighbourhoods, immigrant communities and independent restaurants
+          that make the city what it is.
+        </p>
+        <a class="text-link" href="#explore">Explore the atlas <span>↗</span></a>
+      </div>
+      <div class="hero-aside">
+        <p class="aside-number">01</p>
+        <p class="aside-label">An ongoing exploration of New York's culinary geography.</p>
+      </div>
+    </section>
+
+    <section class="intro-strip">
+      <p>
+        From dumpling shops in Chinatown to burek bakeries in the Bronx,
+        the city's best stories are often found a few blocks away from the
+        familiar.
+      </p>
+    </section>
+
+    <section class="map-section" id="explore">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">The atlas</p>
+          <h2>Explore the map</h2>
+        </div>
+        <p class="section-note">
+          A living guide to the people, places and food cultures of New York.
+        </p>
+      </div>
+
+      <div class="map-toolbar">
+        <div class="map-layer-controls">
+          <span class="control-label">Map layers</span>
+          <label class="toggle-label">
+            <input type="checkbox" id="boundary-toggle" checked>
+            <span>Enclave boundaries</span>
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="concentration-toggle">
+            <span>Cultural concentrations</span>
+          </label>
+        </div>
+
+        <div class="map-filters">
+          <label>
+            <span class="sr-only">Filter by cuisine</span>
+            <select id="cuisine-filter">
+              <option value="all">All cuisines</option>
+            </select>
+          </label>
+
+          <label>
+            <span class="sr-only">Filter by neighbourhood</span>
+            <select id="neighbourhood-filter">
+              <option value="all">All neighbourhoods</option>
+            </select>
+          </label>
+
+          <button class="reset-button" id="reset-filters" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="map-key">
+        <span><i class="key-dot chinese"></i> Chinese</span>
+        <span><i class="key-dot mexican"></i> Mexican</span>
+        <span><i class="key-dot salvadoran"></i> Salvadoran</span>
+        <span><i class="key-dot bosnian"></i> Bosnian</span>
+        <span><i class="key-dot albanian"></i> Albanian</span>
+      </div>
+
+      <div id="map" role="application" aria-label="Interactive map of New York City food neighbourhoods"></div>
+
+      <p class="map-disclaimer">
+        Neighbourhood and enclave boundaries are editorial approximations
+        intended to illustrate cultural geography. They are not official
+        demographic boundaries or census estimates. Restaurant pin locations
+        may also be approximate.
+      </p>
+    </section>
+
+    <section class="restaurant-section" id="reviews">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">From the neighbourhoods</p>
+          <h2>The restaurant notebook</h2>
+        </div>
+        <p class="section-note">
+          Independent places, memorable meals and a few personal favourites.
+        </p>
+      </div>
+
+      <div class="restaurant-grid" id="restaurant-grid"></div>
+    </section>
+
+    <section class="cuisine-section" id="cuisines">
+      <p class="eyebrow">A city of many tables</p>
+      <h2>Food is a way into a place.</h2>
+      <div class="cuisine-columns">
+        <p>
+          A cuisine is never just a collection of dishes. It carries histories
+          of migration, adaptation, trade and family. The same meal can tell
+          the story of a country left behind and a new home built in New York.
+        </p>
+        <p>
+          This atlas follows those stories through the restaurants and
+          neighbourhoods where they remain visible, one meal at a time.
+        </p>
+      </div>
+    </section>
+
+    <section class="about-section" id="about">
+      <div>
+        <p class="eyebrow">About the project</p>
+        <h2>Beyond the usual New York food guide.</h2>
+      </div>
+      <div class="about-copy">
+        <p>
+          The Borough Table is an independent exploration of New York City's
+          food and cultural geography. It focuses on immigrant communities,
+          overlooked neighbourhoods and the restaurants that help give them
+          character.
+        </p>
+        <p>
+          The aim is not to rank every restaurant in the city. It is to
+          understand the city through the people, traditions and places that
+          shape what New Yorkers eat.
+        </p>
+        <p>
+          Reviews reflect personal observations and recommendations. They are
+          not intended to be comprehensive or definitive.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="#home">The Borough Table</a>
+    <p>New York City, one neighbourhood at a time.</p>
+    <p class="footer-small">An independent food and cultural atlas.</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
