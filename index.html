@@ -1,202 +1,426 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="The Borough Atlas: a city told through its neighbourhoods.">
-  <title>The Borough Atlas | New York City</title>
+const modalMapLink = document.getElementById("modal-map-link");
 
-  <link rel="preconnect" href="https://unpkg.com">
-  <link rel="preconnect" href="https://tiles.openfreemap.org">
+function openReview(restaurantId) {
+  const restaurant = restaurants.find(item => item.id === restaurantId);
+  if (!restaurant) return;
 
-  <link rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        crossorigin="">
-  <link rel="stylesheet"
-        href="https://unpkg.com/maplibre-gl@6.3.0/dist/maplibre-gl.css">
+  selectedRestaurantId = restaurantId;
+  modalTitle.textContent = restaurant.name;
+  modalMeta.textContent = `${restaurant.neighbourhood} · ${restaurant.borough}`;
+  modalCuisine.textContent = restaurant.cuisine;
+  modalReview.textContent = restaurant.review;
 
-  <link rel="stylesheet" href="styles.css">
+  reviewModal.classList.add("is-open");
+  reviewModal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
 
-  <script type="importmap">
-    {
-      "imports": {
-        "leaflet": "https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.esm.js",
-        "maplibre-gl": "https://unpkg.com/maplibre-gl@6.3.0/dist/maplibre-gl.mjs"
+function closeReview() {
+  reviewModal.classList.remove("is-open");
+  reviewModal.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+
+modalClose.addEventListener("click", closeReview);
+
+reviewModal.addEventListener("click", event => {
+  if (event.target === reviewModal) closeReview();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeReview();
+});
+
+modalMapLink.addEventListener("click", () => {
+  const restaurant = restaurants.find(item => item.id === selectedRestaurantId);
+  if (!restaurant) return;
+
+  closeReview();
+
+  if (!map) {
+    document.getElementById("map-section").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+
+  cuisineFilter.value = "all";
+  neighbourhoodFilter.value = restaurant.neighbourhood;
+  applyFilters();
+
+  map.setView([restaurant.lat, restaurant.lng], 15);
+
+  const marker = restaurantMarkers[restaurant.id];
+  if (marker && map.hasLayer(restaurantLayer)) marker.openPopup();
+
+  document.getElementById("map-section").scrollIntoView({ behavior: "smooth" });
+});
+
+
+/* ---------------------------------------------------------
+   9. MAP ICONS
+   --------------------------------------------------------- */
+
+function createRestaurantIcon() {
+  return L.divIcon({
+    className: "restaurant-marker-wrap",
+    html: '<div class="restaurant-marker"></div>',
+    iconSize: [16, 16],
+    iconAnchor: [8, 8]
+  });
+}
+
+function createFlagIcon(cuisine) {
+  const info = cuisineInfo[cuisine];
+  if (!info) return null;
+
+  const flagMarkup = info.flagImage
+    ? `<img class="community-flag-image tibetan-flag" src="${info.flagImage}" alt="">`
+    : `<span class="community-flag-emoji">${escapeHTML(info.flag)}</span>`;
+
+  return L.divIcon({
+    className: "community-flag-icon",
+    html: `<div class="community-flag">
+      <span class="community-flag-pole"></span>${flagMarkup}
+    </div>`,
+    iconSize: [38, 43],
+    iconAnchor: [5, 42]
+  });
+}
+
+function getFlagPosition(area) {
+  // Place the pole's bottom anchor on the polygon's actual northernmost vertex.
+  // The Leaflet icon anchor is [5, 42], matching the pole's left edge and bottom.
+  return area.polygon.reduce((northernPoint, point) => {
+    return point[0] > northernPoint[0] ? point : northernPoint;
+  }, area.polygon[0]);
+}
+
+
+/* ---------------------------------------------------------
+   10. INITIALISE MAP
+   If Leaflet is unavailable, the rest of the website still
+   works. This is important for the Reviews section.
+   --------------------------------------------------------- */
+
+function initialiseMap() {
+  const mapFallback = document.getElementById("map-fallback");
+
+  if (typeof L === "undefined") {
+    mapFallback.hidden = false;
+    console.warn("Leaflet did not load. Map disabled; reviews remain available.");
+    return;
+  }
+
+  try {
+    map = L.map("map", {
+      zoomControl: true,
+      scrollWheelZoom: true
+    }).setView([40.735, -73.94], 11);
+
+    // OpenFreeMap's Positron style (the first selected basemap option).
+    // Keep this exact style URL; it is the hosted Positron vector style.
+    maplibreGL({
+      style: "https://tiles.openfreemap.org/styles/positron",
+      attribution: '&copy; <a href="https://openfreemap.org/">OpenFreeMap</a> · &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    enclaveLayer = L.layerGroup().addTo(map);
+    flagLayer = L.layerGroup().addTo(map);
+    restaurantLayer = L.layerGroup().addTo(map);
+    subwayLayer = L.layerGroup();
+
+    createAreaLayers();
+    createRestaurantMarkers();
+    applyMapFilters();
+    loadSubwayLines();
+
+    setTimeout(() => map.invalidateSize(), 250);
+  } catch (error) {
+    console.error("Map initialisation failed:", error);
+    mapFallback.hidden = false;
+    map = null;
+  }
+}
+
+
+/* ---------------------------------------------------------
+   11. CULTURAL AREAS
+   --------------------------------------------------------- */
+
+function createAreaLayers() {
+  culturalAreas.forEach(area => {
+    const cuisine = area.cuisines[0];
+    const info = cuisineInfo[cuisine];
+    const color = info ? info.color : "#82927c";
+
+    const polygon = L.polygon(area.polygon, {
+      color,
+      weight: 1.2,
+      opacity: 0.85,
+      fillColor: color,
+      fillOpacity: 0.22
+    });
+
+    polygon.bindTooltip(
+      `<strong>${escapeHTML(area.name)}</strong><br>${escapeHTML(cuisine)}`,
+      { sticky: true, direction: "top" }
+    );
+
+    areaLayers[area.id] = polygon;
+  });
+}
+
+
+/* ---------------------------------------------------------
+   12. RESTAURANT MARKERS
+   --------------------------------------------------------- */
+
+function createRestaurantMarkers() {
+  restaurants.forEach(restaurant => {
+    const marker = L.marker([restaurant.lat, restaurant.lng], {
+      icon: createRestaurantIcon(),
+      title: restaurant.name,
+      riseOnHover: true
+    });
+
+    marker.bindPopup(`
+      <div class="popup-name">${escapeHTML(restaurant.name)}</div>
+      <div class="popup-meta">${escapeHTML(restaurant.cuisine)} · ${escapeHTML(restaurant.neighbourhood)}</div>
+      <a class="popup-link" href="#" data-restaurant="${escapeHTML(restaurant.id)}">Read the review ↗</a>
+    `);
+
+    marker.on("popupopen", () => {
+      const link = document.querySelector(`[data-restaurant="${restaurant.id}"]`);
+      if (link) {
+        link.addEventListener("click", event => {
+          event.preventDefault();
+          openReview(restaurant.id);
+        });
       }
-    }
-  </script>
-</head>
+    });
 
-<body>
-  <header class="site-header">
-    <a class="wordmark" href="#top">
-      <span class="wordmark-small">NEW YORK CITY</span>
-      <span class="wordmark-main">The Borough Atlas</span>
-    </a>
+    restaurantMarkers[restaurant.id] = marker;
+  });
+}
 
-    <button class="mobile-menu-button" id="mobile-menu-button"
-            type="button" aria-label="Toggle navigation" aria-expanded="false">
-      <span></span><span></span>
-    </button>
 
-    <nav class="main-nav" id="main-nav">
-      <a href="#map-section">Explore map</a>
-      <a href="#cuisines-section">Cuisines</a>
-      <a href="#about-section">About us</a>
-      <a href="#reviews-section">Reviews</a>
-    </nav>
-  </header>
+/* ---------------------------------------------------------
+   13. APPLY MAP FILTERS
+   - Matching cuisine areas remain highlighted but more transparent.
+   - Other areas are gently faded, not hidden.
+   - Only matching restaurants remain visible.
+   - Matching cuisine flags remain visible when a cuisine is selected.
+   - All flags appear when All cuisines is selected.
+   --------------------------------------------------------- */
 
-  <main id="top">
-    <section class="map-section" id="map-section">
-      <div class="map-heading">
-        <div>
-          <p class="eyebrow">An atlas of New York's food and communities</p>
-          <h1>Explore the city.</h1>
-        </div>
-        <button class="text-button" id="print-map-button" type="button">Print map ↗</button>
-      </div>
+function applyMapFilters() {
+  if (!map) return;
 
-      <div class="map-layout">
-        <aside class="map-sidebar">
-          <div class="sidebar-intro">
-            <p class="eyebrow">The boroughs</p>
-            <h2>A city of neighbourhoods</h2>
-            <p>Explore the restaurants, cuisines and communities that give New York its character.</p>
-          </div>
+  enclaveLayer.clearLayers();
+  flagLayer.clearLayers();
+  restaurantLayer.clearLayers();
 
-          <div class="filter-group">
-            <label for="cuisine-filter">Explore by cuisine</label>
-            <select id="cuisine-filter">
-              <option value="all">All cuisines</option>
-            </select>
-          </div>
+  const selectedCuisine = cuisineFilter.value;
+  const selectedNeighbourhood = neighbourhoodFilter.value;
 
-          <div class="filter-group">
-            <label for="neighbourhood-filter">Explore by neighbourhood</label>
-            <select id="neighbourhood-filter">
-              <option value="all">All neighbourhoods</option>
-              <option value="Chinatown">Chinatown</option>
-              <option value="Flushing">Flushing</option>
-              <option value="Bensonhurst">Bensonhurst</option>
-              <option value="Sunset Park">Sunset Park</option>
-              <option value="Sunnyside">Sunnyside</option>
-              <option value="Astoria">Astoria</option>
-              <option value="Fordham">Fordham</option>
-              <option value="Steinway">Steinway</option>
-              <option value="Van Nest">Van Nest</option>
-              <option value="Jackson Heights">Jackson Heights</option>
-            </select>
-          </div>
+  // Community areas
+  if (showEnclaves.checked) {
+    culturalAreas.forEach(area => {
+      const areaCuisine = area.cuisines[0];
+      const cuisineMatches =
+        selectedCuisine === "all" || area.cuisines.includes(selectedCuisine);
+      const neighbourhoodMatches =
+        selectedNeighbourhood === "all" || area.name === selectedNeighbourhood;
 
-          <div class="map-layers">
-            <p class="eyebrow">Map layers</p>
-            <label class="toggle-row">
-              <input type="checkbox" id="show-enclaves" checked>
-              <span class="toggle-mark"></span><span>Community areas</span>
-            </label>
-            <label class="toggle-row">
-              <input type="checkbox" id="show-flags" checked>
-              <span class="toggle-mark"></span><span>Community flags</span>
-            </label>
-            <label class="toggle-row">
-              <input type="checkbox" id="show-restaurants" checked>
-              <span class="toggle-mark"></span><span>Restaurants</span>
-            </label>
-            <label class="toggle-row">
-              <input type="checkbox" id="show-subway" checked>
-              <span class="toggle-mark"></span><span>Subway lines</span>
-            </label>
-          </div>
+      if (!neighbourhoodMatches) return;
 
-          <div class="map-legend">
-            <p class="eyebrow">Reading the map</p>
-            <div><span class="legend-dot restaurant-legend"></span> Restaurant</div>
-            <div><span class="legend-patch"></span> Cultural area</div>
-            <div><span class="legend-line"></span> Subway route</div>
-          </div>
+      const polygon = areaLayers[area.id];
+      if (!polygon) return;
 
-          <p class="map-note">Community areas are approximate editorial interpretations, not official boundaries.</p>
-        </aside>
+      const info = cuisineInfo[areaCuisine];
+      const color = info ? info.color : "#82927c";
 
-        <div class="map-frame">
-          <div id="map" aria-label="Interactive map of New York City"></div>
-          <div class="map-fallback" id="map-fallback" hidden>
-            The interactive map could not load. The restaurant directory and reviews are still available below.
-          </div>
-          <div class="map-caption">
-            <span>NEW YORK CITY</span>
-            <span>40° 42′ N &nbsp; 74° 00′ W</span>
-          </div>
-        </div>
-      </div>
-    </section>
+      polygon.setStyle({
+        color,
+        fillColor: color,
+        weight: cuisineMatches ? 1.8 : 0.8,
+        opacity: cuisineMatches ? 1 : 0.62,
+        fillOpacity: selectedCuisine === "all"
+          ? 0.18
+          : (cuisineMatches ? 0.23 : 0.12)
+      });
 
-    <section class="directory-section" id="cuisines-section">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">A culinary geography</p>
-          <h2>Cuisines of New York</h2>
-        </div>
-        <p class="section-deck">A selection of the food traditions that make the city one of the world's great places to eat.</p>
-      </div>
-      <div class="cuisine-grid" id="cuisine-grid"></div>
-    </section>
+      polygon.addTo(enclaveLayer);
+    });
+  }
 
-    <section class="reviews-section" id="reviews-section">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">From the atlas</p>
-          <h2>Places worth knowing</h2>
-        </div>
-        <p class="section-deck">Independent recommendations, neighbourhood favourites and memorable meals from across the five boroughs.</p>
-      </div>
+  // Show all flags for All cuisines, or only the selected cuisine's flags.
+  if (showFlags.checked) {
+    culturalAreas.forEach(area => {
+      const cuisineMatches =
+        selectedCuisine === "all" || area.cuisines.includes(selectedCuisine);
+      const neighbourhoodMatches =
+        selectedNeighbourhood === "all" || area.name === selectedNeighbourhood;
 
-      <div class="review-controls">
-        <label for="review-search">Find a restaurant</label>
-        <input type="search" id="review-search"
-               placeholder="Search restaurant, cuisine or neighbourhood">
-      </div>
+      if (!cuisineMatches || !neighbourhoodMatches) return;
 
-      <div class="review-grid" id="review-grid"></div>
-      <p class="empty-state" id="empty-state" hidden>No restaurants match that search.</p>
-    </section>
+      const icon = createFlagIcon(area.cuisines[0]);
+      if (!icon) return;
 
-    <section class="about-section" id="about-section">
-      <div class="about-inner">
-        <p class="eyebrow">The Borough Atlas</p>
-        <h2>A city told through its neighbourhoods.</h2>
-        <div class="about-copy">
-          <p>New York is best understood through its neighbourhoods. Its streets tell stories of migration, commerce, family, language and food. A few blocks can transport you across continents.</p>
-          <p>The Borough Atlas is a growing guide to the restaurants and communities that make the city distinctive. It is an invitation to look beyond the familiar and explore the places that give each neighbourhood its character.</p>
-          <p>Our map is an editorial guide, not a definitive account of the city's communities. Neighbourhoods are complex, overlapping and constantly changing. The atlas is intended to celebrate that diversity, one meal at a time.</p>
-        </div>
-      </div>
-    </section>
-  </main>
+      L.marker(getFlagPosition(area), {
+        icon,
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: 700
+      }).addTo(flagLayer);
+    });
+  }
 
-  <footer class="site-footer">
-    <a class="footer-wordmark" href="#top">The Borough Atlas</a>
-    <span>New York City · An ongoing project</span>
-    <a href="#map-section">Back to map ↑</a>
-  </footer>
+  // Restaurant markers
+  if (showRestaurants.checked) {
+    restaurants.forEach(restaurant => {
+      const cuisineMatches =
+        selectedCuisine === "all" || restaurant.cuisine === selectedCuisine;
+      const neighbourhoodMatches =
+        selectedNeighbourhood === "all" ||
+        restaurant.neighbourhood === selectedNeighbourhood;
 
-  <div class="modal-backdrop" id="review-modal" aria-hidden="true">
-    <article class="review-modal-panel" role="dialog" aria-modal="true"
-             aria-labelledby="modal-title">
-      <button class="modal-close" id="modal-close" type="button"
-              aria-label="Close review">×</button>
-      <p class="eyebrow" id="modal-meta"></p>
-      <h2 id="modal-title"></h2>
-      <p class="modal-cuisine" id="modal-cuisine"></p>
-      <div class="modal-rule"></div>
-      <p class="modal-review" id="modal-review"></p>
-      <button class="text-button modal-map-link" id="modal-map-link" type="button">
-        Find on the map ↗
-      </button>
-    </article>
-  </div>
+      if (cuisineMatches && neighbourhoodMatches) {
+        restaurantMarkers[restaurant.id].addTo(restaurantLayer);
+      }
+    });
+  }
+}
 
-  <script type="module" src="app.js"></script>
-</body>
-</html>
+
+/* ---------------------------------------------------------
+   14. CENTRAL FILTER FUNCTION
+   Every filter change updates the map, reviews and directory
+   together. This keeps the page consistent.
+   --------------------------------------------------------- */
+
+function applyFilters() {
+  applyMapFilters();
+  renderReviews();
+  updateActiveCuisineCard();
+}
+
+cuisineFilter.addEventListener("change", applyFilters);
+neighbourhoodFilter.addEventListener("change", applyFilters);
+reviewSearch.addEventListener("input", renderReviews);
+
+showEnclaves.addEventListener("change", applyMapFilters);
+showFlags.addEventListener("change", applyMapFilters);
+showRestaurants.addEventListener("change", applyMapFilters);
+
+showSubway.addEventListener("change", () => {
+  if (!map || !subwayLayer) return;
+
+  if (showSubway.checked) {
+    if (!map.hasLayer(subwayLayer)) subwayLayer.addTo(map);
+  } else if (map.hasLayer(subwayLayer)) {
+    map.removeLayer(subwayLayer);
+  }
+});
+
+
+/* ---------------------------------------------------------
+   15. SUBWAY OVERLAY
+   This is optional. A data-service failure does not affect
+   the map, cuisine filters or restaurant reviews.
+   --------------------------------------------------------- */
+
+const subwayColors = {
+  "1": "#ee352e", "2": "#ee352e", "3": "#ee352e",
+  "4": "#00933c", "5": "#00933c", "6": "#00933c",
+  "7": "#b933ad",
+  "A": "#0039a6", "C": "#0039a6", "E": "#0039a6",
+  "B": "#ff6319", "D": "#ff6319", "F": "#ff6319", "M": "#ff6319",
+  "G": "#6cbe45",
+  "J": "#996633", "Z": "#996633",
+  "L": "#a7a9ac",
+  "N": "#fccc0a", "Q": "#fccc0a", "R": "#fccc0a", "W": "#fccc0a",
+  "S": "#808183", "SI": "#0039a6"
+};
+
+function getSubwayColor(feature) {
+  const properties = feature.properties || {};
+  const text = [
+    properties.service,
+    properties.service_name,
+    properties.route,
+    properties.route_id,
+    properties.name
+  ].filter(Boolean).join(" ").toUpperCase();
+
+  const match = text.match(/\b(1|2|3|4|5|6|7|A|B|C|D|E|F|G|J|L|M|N|Q|R|S|W|Z|SI)\b/);
+  return match ? subwayColors[match[1]] : "#e2a23a";
+}
+
+async function loadSubwayLines() {
+  if (!map || !subwayLayer) return;
+
+  const url = "https://data.ny.gov/resource/s692-irgq.geojson?$limit=5000";
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Subway data request failed: ${response.status}`);
+
+    const data = await response.json();
+    if (!Array.isArray(data.features)) throw new Error("No GeoJSON features returned.");
+
+    L.geoJSON(data, {
+      style: feature => ({
+        color: getSubwayColor(feature),
+        weight: 2.5,
+        opacity: 0.82
+      }),
+      interactive: false
+    }).addTo(subwayLayer);
+
+    if (showSubway.checked) subwayLayer.addTo(map);
+  } catch (error) {
+    console.warn("Subway overlay unavailable:", error);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   16. PRINT MAP
+   --------------------------------------------------------- */
+
+document.getElementById("print-map-button").addEventListener("click", () => {
+  window.print();
+});
+
+
+/* ---------------------------------------------------------
+   17. MOBILE NAVIGATION
+   --------------------------------------------------------- */
+
+const mobileMenuButton = document.getElementById("mobile-menu-button");
+const mainNav = document.getElementById("main-nav");
+
+mobileMenuButton.addEventListener("click", () => {
+  const isOpen = mainNav.classList.toggle("is-open");
+  mobileMenuButton.setAttribute("aria-expanded", String(isOpen));
+});
+
+mainNav.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => {
+    mainNav.classList.remove("is-open");
+    mobileMenuButton.setAttribute("aria-expanded", "false");
+  });
+});
+
+
+/* ---------------------------------------------------------
+   18. STARTUP
+   The review and cuisine sections render FIRST.
+   Map loading happens only after those sections are ready.
+   --------------------------------------------------------- */
+
+populateCuisineDropdown();
+renderCuisineCards();
+renderReviews();
+initialiseMap();
+updateActiveCuisineCard();
