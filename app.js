@@ -476,6 +476,12 @@ const culturalAreas = [
 ];
 
 
+/* =========================================================
+   THE BOROUGH ATLAS
+   Map, flags, subway routes and interactive directory
+   ========================================================= */
+
+
 /* ---------------------------------------------------------
    4. MAP SETUP
    --------------------------------------------------------- */
@@ -487,15 +493,22 @@ const map = L.map("map", {
 
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  attribution:
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);
 
-const enclaveLayer = L.layerGroup().addTo(map);
-const concentrationLayer = L.layerGroup().addTo(map);
-const restaurantLayer = L.layerGroup().addTo(map);
 
+// Independent map layers
+const enclaveLayer = L.layerGroup().addTo(map);
+const flagLayer = L.layerGroup().addTo(map);
+const restaurantLayer = L.layerGroup().addTo(map);
+const subwayLayer = L.layerGroup().addTo(map);
+
+
+// Store references to map features
 const restaurantMarkers = {};
 const areaLayers = [];
+const communityFlags = [];
 
 
 /* ---------------------------------------------------------
@@ -506,59 +519,72 @@ function getCuisineColor(cuisine) {
   return cuisineInfo[cuisine]?.color || "#53634d";
 }
 
+
 function makeRestaurantIcon(cuisine) {
   const color = getCuisineColor(cuisine);
 
   return L.divIcon({
     className: "",
-    html: `<div class="restaurant-marker" style="background:${color}"></div>`,
+    html: `
+      <div
+        class="restaurant-marker"
+        style="background:${color}"
+      ></div>
+    `,
     iconSize: [17, 17],
     iconAnchor: [8, 8]
   });
 }
 
-function makeCulturalIcon(cuisine) {
-  const flag = cuisineInfo[cuisine]?.flag || "📍";
+
+// Create a flag without a white circle or background.
+// The pole extends down to the enclave boundary.
+
+function makeCommunityFlagIcon(cuisine) {
+  const info = cuisineInfo[cuisine];
+
+  let flagHTML = "";
+
+  if (info && info.flagImage) {
+    flagHTML = `
+      <img
+        class="community-flag-image tibetan-flag"
+        src="${info.flagImage}"
+        alt="${cuisine} flag"
+      >
+    `;
+  } else {
+    flagHTML = `
+      <span class="community-flag-emoji">
+        ${info?.flag || ""}
+      </span>
+    `;
+  }
 
   return L.divIcon({
-    className: "",
-    html: `<div class="cultural-marker">${flag}</div>`,
-    iconSize: [29, 29],
-    iconAnchor: [14, 14]
+    className: "community-flag-icon",
+    html: `
+      <div class="community-flag">
+        ${flagHTML}
+        <span class="community-flag-pole"></span>
+      </div>
+    `,
+    iconSize: [30, 38],
+
+    // Anchor the bottom of the pole to the map coordinate.
+    iconAnchor: [5, 38]
   });
-}
-
-function restaurantMatchesFilters(restaurant) {
-  const selectedCuisine = document.getElementById("cuisine-filter").value;
-  const selectedNeighbourhood = document.getElementById("neighbourhood-filter").value;
-
-  const cuisineMatch =
-    selectedCuisine === "all" || restaurant.cuisine === selectedCuisine;
-
-  const neighbourhoodMatch =
-    selectedNeighbourhood === "all" ||
-    restaurant.neighbourhood === selectedNeighbourhood;
-
-  return cuisineMatch && neighbourhoodMatch;
-}
-
-function areaMatchesFilters(area) {
-  const selectedCuisine = document.getElementById("cuisine-filter").value;
-  const selectedNeighbourhood = document.getElementById("neighbourhood-filter").value;
-
-  const cuisineMatch =
-    selectedCuisine === "all" || area.cuisines.includes(selectedCuisine);
-
-  const neighbourhoodMatch =
-    selectedNeighbourhood === "all" ||
-    area.name === selectedNeighbourhood;
-
-  return cuisineMatch && neighbourhoodMatch;
 }
 
 
 /* ---------------------------------------------------------
-   6. DRAW CULTURAL AREAS
+   6. CULTURAL AREA POLYGONS
+
+   These are the shaded shapes representing cultural
+   neighbourhoods. They are editorial approximations,
+   not official demographic boundaries.
+
+   There are no separate circular cultural markers.
    --------------------------------------------------------- */
 
 culturalAreas.forEach(area => {
@@ -580,46 +606,99 @@ culturalAreas.forEach(area => {
   polygon.bindPopup(`
     <div class="map-popup-title">${area.name}</div>
     <div class="map-popup-subtitle">${area.label}</div>
-    <div class="map-popup-subtitle">An approximate editorial cultural area.</div>
+    <div class="map-popup-subtitle">
+      Approximate editorial cultural area.
+    </div>
   `);
 
   polygon.addTo(enclaveLayer);
-  areaLayers.push({ area, polygon });
+
+  areaLayers.push({
+    area,
+    polygon
+  });
 });
 
 
 /* ---------------------------------------------------------
-   7. CULTURAL MARKERS
+   7. COMMUNITY FLAGS
+
+   Each flag is positioned above its enclave shape.
+   Its pole reaches down to the top boundary.
+
+   When a cuisine is selected, all community flags
+   disappear from the map.
+
+   No circular markers are used.
    --------------------------------------------------------- */
 
-culturalAreas.forEach(area => {
+culturalAreas.forEach((area, index) => {
   const cuisine = area.cuisines[0];
 
-  const marker = L.marker(area.center, {
-    icon: makeCulturalIcon(cuisine),
-    keyboard: true
+  // Find the northern edge of the enclave polygon.
+  const northernEdge = Math.max(
+    ...area.polygon.map(point => point[0])
+  );
+
+  // Find the approximate horizontal centre.
+  const westernEdge = Math.min(
+    ...area.polygon.map(point => point[1])
+  );
+
+  const easternEdge = Math.max(
+    ...area.polygon.map(point => point[1])
+  );
+
+  const horizontalCentre = (westernEdge + easternEdge) / 2;
+
+  // Slightly stagger flags in overlapping areas.
+  // This prevents the Jackson Heights flags from
+  // occupying exactly the same position.
+  const overlapOffset = area.name === "Jackson Heights"
+    ? (index % 4) * 0.0018
+    : 0;
+
+  const flagPosition = [
+    northernEdge + 0.004,
+    horizontalCentre + overlapOffset
+  ];
+
+  const marker = L.marker(flagPosition, {
+    icon: makeCommunityFlagIcon(cuisine),
+    interactive: true,
+    keyboard: true,
+    zIndexOffset: 1000
   });
 
-  marker.bindTooltip(`${area.name} · ${area.label}`, {
-    direction: "top"
-  });
+  marker.bindTooltip(
+    `${area.name} · ${area.label}`,
+    { direction: "top" }
+  );
 
-  marker.addTo(concentrationLayer);
+  marker.addTo(flagLayer);
+
+  communityFlags.push({
+    area,
+    marker
+  });
 });
 
 
 /* ---------------------------------------------------------
    8. RESTAURANT PINS
 
-   These are approximate neighbourhood-level positions unless
-   a more precise location has been independently confirmed.
+   Restaurant pins remain independent of the cultural
+   area shapes and community flags.
    --------------------------------------------------------- */
 
 restaurants.forEach(restaurant => {
-  const marker = L.marker([restaurant.lat, restaurant.lng], {
-    icon: makeRestaurantIcon(restaurant.cuisine),
-    title: `${restaurant.name} — ${restaurant.cuisine}`
-  });
+  const marker = L.marker(
+    [restaurant.lat, restaurant.lng],
+    {
+      icon: makeRestaurantIcon(restaurant.cuisine),
+      title: `${restaurant.name} — ${restaurant.cuisine}`
+    }
+  );
 
   marker.bindTooltip(
     `<strong>${restaurant.name}</strong><br>${restaurant.cuisine}`,
@@ -628,26 +707,178 @@ restaurants.forEach(restaurant => {
 
   marker.bindPopup(`
     <div class="map-popup-title">${restaurant.name}</div>
-    <div class="map-popup-subtitle">${restaurant.cuisine} · ${restaurant.neighbourhood}</div>
-    <button class="map-popup-link" onclick="openReview('${restaurant.id}')">
+    <div class="map-popup-subtitle">
+      ${restaurant.cuisine} · ${restaurant.neighbourhood}
+    </div>
+    <button
+      class="map-popup-link"
+      onclick="openReview('${restaurant.id}')"
+    >
       Read review →
     </button>
   `);
 
   marker.addTo(restaurantLayer);
+
   restaurantMarkers[restaurant.id] = marker;
 });
 
 
 /* ---------------------------------------------------------
-   9. FILTER DROPDOWNS
+   9. SUBWAY ROUTES
+
+   Uses the MTA Subway Service Lines GeoJSON dataset.
+   Source: New York State Open Data / MTA.
+
+   This is a separate layer, so subway routes can be
+   switched on and off independently of the food map.
    --------------------------------------------------------- */
 
-const cuisineFilter = document.getElementById("cuisine-filter");
-const neighbourhoodFilter = document.getElementById("neighbourhood-filter");
-const reviewCuisineFilter = document.getElementById("review-cuisine-filter");
+const subwayDataURL =
+  "https://data.ny.gov/resource/s692-irgq.geojson?$limit=5000";
 
-const cuisineNames = Object.keys(cuisineInfo).sort((a, b) => a.localeCompare(b));
+
+// Approximate MTA route colours.
+// The source provides route geometries; these colours
+// are applied according to the service identifiers.
+
+const subwayColors = {
+  "1": "#EE352E",
+  "2": "#EE352E",
+  "3": "#EE352E",
+
+  "4": "#00933C",
+  "5": "#00933C",
+  "6": "#00933C",
+  "6X": "#00933C",
+
+  "7": "#B933AD",
+  "7X": "#B933AD",
+
+  "A": "#0039A6",
+  "C": "#0039A6",
+  "E": "#0039A6",
+
+  "B": "#FF6319",
+  "D": "#FF6319",
+  "F": "#FF6319",
+  "M": "#FF6319",
+
+  "G": "#6CBE45",
+
+  "J": "#996633",
+  "Z": "#996633",
+
+  "L": "#A7A9AC",
+
+  "N": "#FCCC0A",
+  "Q": "#FCCC0A",
+  "R": "#FCCC0A",
+  "W": "#FCCC0A",
+
+  "S": "#808183",
+  "SIR": "#0039A6"
+};
+
+
+function getSubwayColor(feature) {
+  const properties = feature.properties || {};
+
+  const service =
+    properties.service ||
+    properties.service_name ||
+    properties.route ||
+    "";
+
+  const serviceCodes = String(service)
+    .toUpperCase()
+    .split(/[\s,;/]+/)
+    .filter(Boolean);
+
+  for (const code of serviceCodes) {
+    if (subwayColors[code]) {
+      return subwayColors[code];
+    }
+  }
+
+  return "#777777";
+}
+
+
+function addSubwayRoutes(geojson) {
+  if (!geojson || !geojson.features) {
+    console.error("Subway GeoJSON did not contain features.");
+    return;
+  }
+
+  L.geoJSON(geojson, {
+    style: feature => ({
+      color: getSubwayColor(feature),
+      weight: 3,
+      opacity: 0.82,
+      lineCap: "round",
+      lineJoin: "round"
+    }),
+
+    onEachFeature: (feature, layer) => {
+      const properties = feature.properties || {};
+
+      const service =
+        properties.service ||
+        properties.service_name ||
+        "Subway route";
+
+      layer.bindTooltip(
+        `MTA subway · ${service}`,
+        { sticky: true }
+      );
+    }
+  }).addTo(subwayLayer);
+}
+
+
+// Fetch the subway routes from the public dataset.
+fetch(subwayDataURL)
+  .then(response => {
+    if (!response.ok) {
+      throw new Error("Unable to load subway route data.");
+    }
+
+    return response.json();
+  })
+  .then(addSubwayRoutes)
+  .catch(error => {
+    console.error("Subway map layer error:", error);
+
+    const mapCaption = document.querySelector(".map-caption");
+
+    if (mapCaption) {
+      const warning = document.createElement("span");
+      warning.textContent =
+        "Subway routes could not be loaded. Please refresh the map.";
+      warning.style.color = "#a6533f";
+      mapCaption.appendChild(warning);
+    }
+  });
+
+
+/* ---------------------------------------------------------
+   10. FILTER DROPDOWNS
+   --------------------------------------------------------- */
+
+const cuisineFilter =
+  document.getElementById("cuisine-filter");
+
+const neighbourhoodFilter =
+  document.getElementById("neighbourhood-filter");
+
+const reviewCuisineFilter =
+  document.getElementById("review-cuisine-filter");
+
+
+const cuisineNames = Object.keys(cuisineInfo)
+  .sort((a, b) => a.localeCompare(b));
+
 
 cuisineNames.forEach(cuisine => {
   const option1 = document.createElement("option");
@@ -661,27 +892,76 @@ cuisineNames.forEach(cuisine => {
   reviewCuisineFilter.appendChild(option2);
 });
 
-const neighbourhoodNames = [...new Set(
-  restaurants.map(restaurant => restaurant.neighbourhood)
-)].sort((a, b) => a.localeCompare(b));
+
+const neighbourhoodNames = [
+  ...new Set(
+    restaurants.map(restaurant => restaurant.neighbourhood)
+  )
+].sort((a, b) => a.localeCompare(b));
+
 
 neighbourhoodNames.forEach(neighbourhood => {
   const option = document.createElement("option");
+
   option.value = neighbourhood;
   option.textContent = neighbourhood;
+
   neighbourhoodFilter.appendChild(option);
 });
 
 
 /* ---------------------------------------------------------
-   10. APPLY MAP FILTERS
+   11. FILTER MATCHING
+   --------------------------------------------------------- */
 
-   Matching areas are emphasised.
-   Non-matching areas are subdued rather than removed.
-   Matching restaurant pins remain visible.
+function restaurantMatchesFilters(restaurant) {
+  const selectedCuisine = cuisineFilter.value;
+  const selectedNeighbourhood = neighbourhoodFilter.value;
+
+  const cuisineMatch =
+    selectedCuisine === "all" ||
+    restaurant.cuisine === selectedCuisine;
+
+  const neighbourhoodMatch =
+    selectedNeighbourhood === "all" ||
+    restaurant.neighbourhood === selectedNeighbourhood;
+
+  return cuisineMatch && neighbourhoodMatch;
+}
+
+
+function areaMatchesFilters(area) {
+  const selectedCuisine = cuisineFilter.value;
+  const selectedNeighbourhood = neighbourhoodFilter.value;
+
+  const cuisineMatch =
+    selectedCuisine === "all" ||
+    area.cuisines.includes(selectedCuisine);
+
+  const neighbourhoodMatch =
+    selectedNeighbourhood === "all" ||
+    area.name === selectedNeighbourhood;
+
+  return cuisineMatch && neighbourhoodMatch;
+}
+
+
+/* ---------------------------------------------------------
+   12. APPLY MAP FILTERS
+
+   Behaviour:
+   - Matching enclave shapes are highlighted.
+   - Non-matching shapes are subdued.
+   - Restaurant pins are filtered.
+   - ALL community flags disappear when a cuisine
+     is selected.
+   - Flags return when "All cuisines" is selected.
    --------------------------------------------------------- */
 
 function updateMapFilters() {
+  const selectedCuisine = cuisineFilter.value;
+
+  // Highlight and subdue enclave shapes.
   areaLayers.forEach(({ area, polygon }) => {
     const matches = areaMatchesFilters(area);
 
@@ -692,14 +972,49 @@ function updateMapFilters() {
     });
   });
 
+
+  // Hide every flag whenever an individual cuisine
+  // has been selected.
+  if (selectedCuisine !== "all") {
+    if (map.hasLayer(flagLayer)) {
+      map.removeLayer(flagLayer);
+    }
+  } else {
+    if (!map.hasLayer(flagLayer)) {
+      map.addLayer(flagLayer);
+    }
+
+    // If a neighbourhood is selected, only show flags
+    // associated with that neighbourhood.
+    communityFlags.forEach(({ area, marker }) => {
+      const neighbourhoodMatch =
+        neighbourhoodFilter.value === "all" ||
+        area.name === neighbourhoodFilter.value;
+
+      if (neighbourhoodMatch) {
+        if (!flagLayer.hasLayer(marker)) {
+          marker.addTo(flagLayer);
+        }
+      } else {
+        if (flagLayer.hasLayer(marker)) {
+          flagLayer.removeLayer(marker);
+        }
+      }
+    });
+  }
+
+
+  // Filter restaurant pins.
   restaurants.forEach(restaurant => {
     const marker = restaurantMarkers[restaurant.id];
+
     const matches = restaurantMatchesFilters(restaurant);
 
     if (matches) {
       if (!restaurantLayer.hasLayer(marker)) {
         marker.addTo(restaurantLayer);
       }
+
       marker.setOpacity(1);
     } else {
       if (restaurantLayer.hasLayer(marker)) {
@@ -708,48 +1023,75 @@ function updateMapFilters() {
     }
   });
 
+
   updateReviewCards();
 }
+
 
 cuisineFilter.addEventListener("change", updateMapFilters);
 neighbourhoodFilter.addEventListener("change", updateMapFilters);
 
 
 /* ---------------------------------------------------------
-   11. MAP LAYER TOGGLES
+   13. MAP LAYER TOGGLES
    --------------------------------------------------------- */
 
-document.getElementById("show-enclaves").addEventListener("change", event => {
-  if (event.target.checked) {
-    map.addLayer(enclaveLayer);
-  } else {
-    map.removeLayer(enclaveLayer);
-  }
-});
+document
+  .getElementById("show-enclaves")
+  .addEventListener("change", event => {
+    if (event.target.checked) {
+      map.addLayer(enclaveLayer);
+    } else {
+      map.removeLayer(enclaveLayer);
+    }
+  });
 
-document.getElementById("show-concentrations").addEventListener("change", event => {
-  if (event.target.checked) {
-    map.addLayer(concentrationLayer);
-  } else {
-    map.removeLayer(concentrationLayer);
-  }
-});
 
-document.getElementById("show-restaurants").addEventListener("change", event => {
-  if (event.target.checked) {
-    map.addLayer(restaurantLayer);
-    updateMapFilters();
-  } else {
-    map.removeLayer(restaurantLayer);
-  }
-});
+document
+  .getElementById("show-flags")
+  .addEventListener("change", event => {
+    if (event.target.checked) {
+      // Do not show flags if a cuisine is selected.
+      if (cuisineFilter.value === "all") {
+        map.addLayer(flagLayer);
+        updateMapFilters();
+      }
+    } else {
+      map.removeLayer(flagLayer);
+    }
+  });
+
+
+document
+  .getElementById("show-restaurants")
+  .addEventListener("change", event => {
+    if (event.target.checked) {
+      map.addLayer(restaurantLayer);
+      updateMapFilters();
+    } else {
+      map.removeLayer(restaurantLayer);
+    }
+  });
+
+
+document
+  .getElementById("show-subway")
+  .addEventListener("change", event => {
+    if (event.target.checked) {
+      map.addLayer(subwayLayer);
+    } else {
+      map.removeLayer(subwayLayer);
+    }
+  });
 
 
 /* ---------------------------------------------------------
-   12. CUISINE DIRECTORY CARDS
+   14. CUISINE DIRECTORY CARDS
    --------------------------------------------------------- */
 
-const cuisineGrid = document.getElementById("cuisine-grid");
+const cuisineGrid =
+  document.getElementById("cuisine-grid");
+
 
 cuisineNames.forEach(cuisine => {
   const info = cuisineInfo[cuisine];
@@ -759,11 +1101,20 @@ cuisineNames.forEach(cuisine => {
   ).length;
 
   const card = document.createElement("button");
+
   card.type = "button";
   card.className = "cuisine-card";
 
+  const flagMarkup = info.flagImage
+    ? `<img
+         src="${info.flagImage}"
+         alt="${cuisine} flag"
+         style="width:30px;height:19px;object-fit:fill;display:block;margin-bottom:12px;"
+       >`
+    : `<span class="cuisine-flag">${info.flag}</span>`;
+
   card.innerHTML = `
-    <span class="cuisine-flag">${info.flag}</span>
+    ${flagMarkup}
     <h3>${cuisine}</h3>
     <p>${info.description}</p>
     <p>${count} ${count === 1 ? "place" : "places"} in the atlas</p>
@@ -772,6 +1123,7 @@ cuisineNames.forEach(cuisine => {
   card.addEventListener("click", () => {
     cuisineFilter.value = cuisine;
     neighbourhoodFilter.value = "all";
+
     updateMapFilters();
 
     document.getElementById("explore").scrollIntoView({
@@ -784,32 +1136,54 @@ cuisineNames.forEach(cuisine => {
 
 
 /* ---------------------------------------------------------
-   13. RESTAURANT REVIEW CARDS
+   15. RESTAURANT REVIEW CARDS
    --------------------------------------------------------- */
 
-const restaurantGrid = document.getElementById("restaurant-grid");
-const restaurantCount = document.getElementById("restaurant-count");
-const restaurantSearch = document.getElementById("restaurant-search");
+const restaurantGrid =
+  document.getElementById("restaurant-grid");
+
+const restaurantCount =
+  document.getElementById("restaurant-count");
+
+const restaurantSearch =
+  document.getElementById("restaurant-search");
+
 
 function createRestaurantCard(restaurant) {
   const card = document.createElement("article");
+
   card.className = "restaurant-card";
   card.tabIndex = 0;
   card.setAttribute("role", "button");
-  card.setAttribute("aria-label", `Read review of ${restaurant.name}`);
+
+  card.setAttribute(
+    "aria-label",
+    `Read review of ${restaurant.name}`
+  );
 
   card.innerHTML = `
     <div class="restaurant-card-top">
-      <span class="restaurant-cuisine">${restaurant.cuisine}</span>
-      <span class="restaurant-neighbourhood">${restaurant.neighbourhood}, ${restaurant.borough}</span>
+      <span class="restaurant-cuisine">
+        ${restaurant.cuisine}
+      </span>
+
+      <span class="restaurant-neighbourhood">
+        ${restaurant.neighbourhood}, ${restaurant.borough}
+      </span>
     </div>
 
     <h3>${restaurant.name}</h3>
+
     <p>${restaurant.summary}</p>
-    <span class="read-review">Read the review →</span>
+
+    <span class="read-review">
+      Read the review →
+    </span>
   `;
 
-  card.addEventListener("click", () => openReview(restaurant.id));
+  card.addEventListener("click", () => {
+    openReview(restaurant.id);
+  });
 
   card.addEventListener("keydown", event => {
     if (event.key === "Enter" || event.key === " ") {
@@ -821,13 +1195,15 @@ function createRestaurantCard(restaurant) {
   return card;
 }
 
+
 function updateReviewCards() {
   const selectedCuisine = reviewCuisineFilter.value;
   const searchTerm = restaurantSearch.value.trim().toLowerCase();
 
   const filteredRestaurants = restaurants.filter(restaurant => {
     const cuisineMatch =
-      selectedCuisine === "all" || restaurant.cuisine === selectedCuisine;
+      selectedCuisine === "all" ||
+      restaurant.cuisine === selectedCuisine;
 
     const searchText = [
       restaurant.name,
@@ -839,37 +1215,58 @@ function updateReviewCards() {
       ...(restaurant.dishes || [])
     ].join(" ").toLowerCase();
 
-    const searchMatch = searchText.includes(searchTerm);
+    const searchMatch =
+      searchText.includes(searchTerm);
 
     return cuisineMatch && searchMatch;
   });
 
+
   restaurantGrid.innerHTML = "";
 
   filteredRestaurants.forEach(restaurant => {
-    restaurantGrid.appendChild(createRestaurantCard(restaurant));
+    restaurantGrid.appendChild(
+      createRestaurantCard(restaurant)
+    );
   });
 
+
   restaurantCount.textContent =
-    `${filteredRestaurants.length} ${filteredRestaurants.length === 1 ? "restaurant" : "restaurants"} in the atlas`;
+    `${filteredRestaurants.length} ${
+      filteredRestaurants.length === 1
+        ? "restaurant"
+        : "restaurants"
+    } in the atlas`;
+
 
   if (filteredRestaurants.length === 0) {
-    restaurantGrid.innerHTML =
-      `<p class="no-results">No restaurants match that search. Try another term.</p>`;
+    restaurantGrid.innerHTML = `
+      <p class="no-results">
+        No restaurants match that search. Try another term.
+      </p>
+    `;
   }
 }
 
-reviewCuisineFilter.addEventListener("change", updateReviewCards);
-restaurantSearch.addEventListener("input", updateReviewCards);
+
+reviewCuisineFilter.addEventListener(
+  "change",
+  updateReviewCards
+);
+
+restaurantSearch.addEventListener(
+  "input",
+  updateReviewCards
+);
 
 
 /* ---------------------------------------------------------
-   14. REVIEW MODAL
-
-   Restaurant cards and map pins both open the same review.
+   16. REVIEW MODAL
    --------------------------------------------------------- */
 
-const reviewModal = document.getElementById("review-modal");
+const reviewModal =
+  document.getElementById("review-modal");
+
 
 function openReview(restaurantId) {
   const restaurant = restaurants.find(
@@ -898,16 +1295,23 @@ function openReview(restaurantId) {
 
   reviewModal.classList.add("open");
   reviewModal.setAttribute("aria-hidden", "false");
+
   document.body.style.overflow = "hidden";
 }
+
 
 function closeReview() {
   reviewModal.classList.remove("open");
   reviewModal.setAttribute("aria-hidden", "true");
+
   document.body.style.overflow = "";
 }
 
-document.getElementById("modal-close").addEventListener("click", closeReview);
+
+document
+  .getElementById("modal-close")
+  .addEventListener("click", closeReview);
+
 
 reviewModal.addEventListener("click", event => {
   if (event.target === reviewModal) {
@@ -915,35 +1319,43 @@ reviewModal.addEventListener("click", event => {
   }
 });
 
+
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     closeReview();
   }
 });
 
-// Make this function available to the map popup buttons.
+
 window.openReview = openReview;
 
 
 /* ---------------------------------------------------------
-   15. PRINT MAP
+   17. PRINT MAP
    --------------------------------------------------------- */
 
-document.getElementById("print-map-button").addEventListener("click", () => {
-  window.print();
-});
+document
+  .getElementById("print-map-button")
+  .addEventListener("click", () => {
+    window.print();
+  });
 
 
 /* ---------------------------------------------------------
-   16. MOBILE NAVIGATION
+   18. MOBILE NAVIGATION
    --------------------------------------------------------- */
 
-const mobileMenuButton = document.getElementById("mobile-menu-button");
-const mainNav = document.querySelector(".main-nav");
+const mobileMenuButton =
+  document.getElementById("mobile-menu-button");
+
+const mainNav =
+  document.querySelector(".main-nav");
+
 
 mobileMenuButton.addEventListener("click", () => {
   mainNav.classList.toggle("open");
 });
+
 
 mainNav.querySelectorAll("a").forEach(link => {
   link.addEventListener("click", () => {
@@ -953,13 +1365,12 @@ mainNav.querySelectorAll("a").forEach(link => {
 
 
 /* ---------------------------------------------------------
-   17. INITIAL RENDER
+   19. INITIAL RENDER
    --------------------------------------------------------- */
 
 updateReviewCards();
 updateMapFilters();
 
-// Give Leaflet a moment to calculate the map's dimensions.
 setTimeout(() => {
   map.invalidateSize();
 }, 250);
