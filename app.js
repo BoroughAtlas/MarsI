@@ -1,4 +1,4 @@
-import * as L from "leaflet";
+import * as L from "https://esm.sh/leaflet@1.9.4";
 import { maplibreGL } from "https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/dist/leaflet-maplibre-gl.mjs";
 
 /* =========================================================
@@ -558,7 +558,6 @@ const modalTitle = document.getElementById("modal-title");
 const modalMeta = document.getElementById("modal-meta");
 const modalCuisine = document.getElementById("modal-cuisine");
 const modalReview = document.getElementById("modal-review");
-
 const modalMapLink = document.getElementById("modal-map-link");
 
 function openReview(restaurantId) {
