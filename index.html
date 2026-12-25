@@ -2,48 +2,50 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="The Borough Atlas: a city told through its neighbourhoods.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The Borough Atlas: an editorial guide to the restaurants, cuisines and communities of New York City.">
   <title>The Borough Atlas | New York City</title>
 
-  <link rel="preconnect" href="https://unpkg.com">
-  <link rel="preconnect" href="https://tiles.openfreemap.org">
-
-  <link rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        crossorigin="">
-  <link rel="stylesheet"
-        href="https://unpkg.com/maplibre-gl@6.3.0/dist/maplibre-gl.css">
-
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="styles.css">
 
+  <!-- Resolve the library dependencies used by the map plugin. -->
   <script type="importmap">
     {
       "imports": {
-        "leaflet": "https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.esm.js",
-        "maplibre-gl": "https://unpkg.com/maplibre-gl@6.3.0/dist/maplibre-gl.mjs"
+        "leaflet": "https://esm.sh/leaflet@1.9.4",
+        "maplibre-gl": "https://esm.sh/maplibre-gl@4.7.1"
       }
     }
   </script>
+
+  <script type="module" src="app.js"></script>
 </head>
 
 <body>
   <header class="site-header">
-    <a class="wordmark" href="#top">
-      <span class="wordmark-small">NEW YORK CITY</span>
+    <a class="wordmark" href="#top" aria-label="The Borough Atlas home">
+      <span class="wordmark-small">New York City</span>
       <span class="wordmark-main">The Borough Atlas</span>
     </a>
 
-    <button class="mobile-menu-button" id="mobile-menu-button"
-            type="button" aria-label="Toggle navigation" aria-expanded="false">
-      <span></span><span></span>
+    <button
+      class="mobile-menu-button"
+      id="mobile-menu-button"
+      type="button"
+      aria-label="Toggle navigation"
+      aria-expanded="false"
+    >
+      <span></span><span></span><span></span>
     </button>
 
     <nav class="main-nav" id="main-nav">
       <a href="#map-section">Explore map</a>
-      <a href="#cuisines-section">Cuisines</a>
-      <a href="#about-section">About us</a>
-      <a href="#reviews-section">Reviews</a>
+      <a href="#directory">Cuisines</a>
+      <a href="#about">About us</a>
+      <a href="#reviews">Reviews</a>
     </nav>
   </header>
 
@@ -54,7 +56,9 @@
           <p class="eyebrow">An atlas of New York's food and communities</p>
           <h1>Explore the city.</h1>
         </div>
-        <button class="text-button" id="print-map-button" type="button">Print map ↗</button>
+        <button class="text-button" id="print-map-button" type="button">
+          Print map ↗
+        </button>
       </div>
 
       <div class="map-layout">
@@ -91,39 +95,63 @@
 
           <div class="map-layers">
             <p class="eyebrow">Map layers</p>
+
             <label class="toggle-row">
-              <input type="checkbox" id="show-enclaves" checked>
-              <span class="toggle-mark"></span><span>Community areas</span>
+              <input id="show-enclaves" type="checkbox" checked>
+              <span class="toggle-mark"></span>
+              <span>Community areas</span>
             </label>
+
             <label class="toggle-row">
-              <input type="checkbox" id="show-flags" checked>
-              <span class="toggle-mark"></span><span>Community flags</span>
+              <input id="show-flags" type="checkbox" checked>
+              <span class="toggle-mark"></span>
+              <span>Community flags</span>
             </label>
+
             <label class="toggle-row">
-              <input type="checkbox" id="show-restaurants" checked>
-              <span class="toggle-mark"></span><span>Restaurants</span>
+              <input id="show-restaurants" type="checkbox" checked>
+              <span class="toggle-mark"></span>
+              <span>Restaurants</span>
             </label>
+
             <label class="toggle-row">
-              <input type="checkbox" id="show-subway" checked>
-              <span class="toggle-mark"></span><span>Subway lines</span>
+              <input id="show-subway" type="checkbox">
+              <span class="toggle-mark"></span>
+              <span>Subway lines</span>
             </label>
           </div>
 
           <div class="map-legend">
             <p class="eyebrow">Reading the map</p>
-            <div><span class="legend-dot restaurant-legend"></span> Restaurant</div>
-            <div><span class="legend-patch"></span> Cultural area</div>
-            <div><span class="legend-line"></span> Subway route</div>
+            <div>
+              <span class="legend-dot restaurant-legend"></span>
+              <span>Restaurant</span>
+            </div>
+            <div>
+              <span class="legend-patch"></span>
+              <span>Cultural area</span>
+            </div>
+            <div>
+              <span class="legend-line"></span>
+              <span>Subway route</span>
+            </div>
           </div>
 
-          <p class="map-note">Community areas are approximate editorial interpretations, not official boundaries.</p>
+          <p class="map-note">
+            Community areas are approximate editorial interpretations, not official boundaries.
+          </p>
         </aside>
 
         <div class="map-frame">
-          <div id="map" aria-label="Interactive map of New York City"></div>
+          <div id="map" aria-label="Interactive map of New York City restaurants and cultural areas"></div>
+
           <div class="map-fallback" id="map-fallback" hidden>
-            The interactive map could not load. The restaurant directory and reviews are still available below.
+            <div>
+              <p class="eyebrow">Map temporarily unavailable</p>
+              <p>The interactive map could not load. The restaurant directory and reviews are still available below.</p>
+            </div>
           </div>
+
           <div class="map-caption">
             <span>NEW YORK CITY</span>
             <span>40° 42′ N &nbsp; 74° 00′ W</span>
@@ -132,71 +160,94 @@
       </div>
     </section>
 
-    <section class="directory-section" id="cuisines-section">
+    <section class="directory-section" id="directory">
       <div class="section-heading">
         <div>
           <p class="eyebrow">A culinary geography</p>
           <h2>Cuisines of New York</h2>
         </div>
-        <p class="section-deck">A selection of the food traditions that make the city one of the world's great places to eat.</p>
+        <p class="section-deck">
+          A selection of the food traditions that make the city one of the world's great places to eat.
+        </p>
       </div>
+
       <div class="cuisine-grid" id="cuisine-grid"></div>
     </section>
 
-    <section class="reviews-section" id="reviews-section">
+    <section class="reviews-section" id="reviews">
       <div class="section-heading">
         <div>
           <p class="eyebrow">From the atlas</p>
           <h2>Places worth knowing</h2>
         </div>
-        <p class="section-deck">Independent recommendations, neighbourhood favourites and memorable meals from across the five boroughs.</p>
+        <p class="section-deck">
+          Independent recommendations, neighbourhood favourites and memorable meals from across the five boroughs.
+        </p>
       </div>
 
       <div class="review-controls">
         <label for="review-search">Find a restaurant</label>
-        <input type="search" id="review-search"
-               placeholder="Search restaurant, cuisine or neighbourhood">
+        <input
+          id="review-search"
+          type="search"
+          placeholder="Search restaurants, cuisines or neighbourhoods..."
+          autocomplete="off"
+        >
       </div>
 
       <div class="review-grid" id="review-grid"></div>
-      <p class="empty-state" id="empty-state" hidden>No restaurants match that search.</p>
+      <div class="empty-state" id="empty-state" hidden>
+        No restaurants match that search.
+      </div>
     </section>
 
-    <section class="about-section" id="about-section">
+    <section class="about-section" id="about">
       <div class="about-inner">
         <p class="eyebrow">The Borough Atlas</p>
         <h2>A city told through its neighbourhoods.</h2>
+
         <div class="about-copy">
-          <p>New York is best understood through its neighbourhoods. Its streets tell stories of migration, commerce, family, language and food. A few blocks can transport you across continents.</p>
-          <p>The Borough Atlas is a growing guide to the restaurants and communities that make the city distinctive. It is an invitation to look beyond the familiar and explore the places that give each neighbourhood its character.</p>
-          <p>Our map is an editorial guide, not a definitive account of the city's communities. Neighbourhoods are complex, overlapping and constantly changing. The atlas is intended to celebrate that diversity, one meal at a time.</p>
+          <p>
+            New York is best understood through its neighbourhoods. Its streets tell stories of migration, commerce, family, language and food. A few blocks can transport you across continents.
+          </p>
+          <p>
+            The Borough Atlas is a growing guide to the restaurants and communities that make the city distinctive. It is an invitation to look beyond the familiar and explore the places that give each neighbourhood its character.
+          </p>
+          <p>
+            Our map is an editorial guide, not a definitive account of the city's communities. Neighbourhoods are complex, overlapping and constantly changing. The atlas is intended to celebrate that diversity, one meal at a time.
+          </p>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <a class="footer-wordmark" href="#top">The Borough Atlas</a>
+    <span class="footer-wordmark">The Borough Atlas</span>
     <span>New York City · An ongoing project</span>
-    <a href="#map-section">Back to map ↑</a>
+    <a href="#top">Back to map ↑</a>
   </footer>
 
   <div class="modal-backdrop" id="review-modal" aria-hidden="true">
-    <article class="review-modal-panel" role="dialog" aria-modal="true"
-             aria-labelledby="modal-title">
-      <button class="modal-close" id="modal-close" type="button"
-              aria-label="Close review">×</button>
+    <div
+      class="review-modal-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <button class="modal-close" id="modal-close" type="button" aria-label="Close review">
+        ×
+      </button>
+
       <p class="eyebrow" id="modal-meta"></p>
       <h2 id="modal-title"></h2>
       <p class="modal-cuisine" id="modal-cuisine"></p>
       <div class="modal-rule"></div>
       <p class="modal-review" id="modal-review"></p>
+
       <button class="text-button modal-map-link" id="modal-map-link" type="button">
         Find on the map ↗
       </button>
-    </article>
+    </div>
   </div>
-
-  <script type="module" src="app.js"></script>
 </body>
 </html>
