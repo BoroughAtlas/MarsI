@@ -278,10 +278,11 @@ const cuisineInfo = {
     color: "#a6533f"
   },
   "Tibetan": {
-    flag: "🏔️",
-    description: "Momos, noodles and Tibetan breads.",
-    color: "#7a779b"
-  },
+  flag: "",
+  flagImage: "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Tibet.svg",
+  description: "Momos, noodles and Tibetan breads.",
+  color: "#7a779b"
+},
   "Indian & Pakistani": {
     flag: "🇮🇳",
     description: "Kebabs, momos and food from the Indian subcontinent.",
