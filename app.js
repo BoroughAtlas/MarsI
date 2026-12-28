@@ -1,5 +1,6 @@
-import * as L from "https://esm.sh/leaflet@1.9.4";
-import { maplibreGL } from "https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/dist/leaflet-maplibre-gl.mjs";
+/* Map libraries are loaded only when the map is initialised. This keeps the
+   restaurant reviews and cuisine directory working if a map CDN is unavailable. */
+let L = null;
 
 /* =========================================================
    THE BOROUGH ATLAS
@@ -88,8 +89,9 @@ const restaurants = [
     cuisine: "Chinese",
     neighbourhood: "Chinatown",
     borough: "Manhattan",
-    lat: 40.7177,
-    lng: -73.9958,
+    address: "21 Division St, New York, NY 10002",
+    lat: 40.713952,
+    lng: -73.996441,
     summary: "A fantastic value and one of Chinatown's great casual dining options.",
     review: "A fantastic value and one of Chinatown's great casual dining options. The scallion pancake is particularly memorable: considerably thicker than the typical version, with a wonderfully satisfying texture. The rest of the menu is equally impressive. It's the sort of place where it's difficult to go wrong with an order."
   },
@@ -99,8 +101,9 @@ const restaurants = [
     cuisine: "Chinese",
     neighbourhood: "Chinatown",
     borough: "Manhattan",
-    lat: 40.7137,
-    lng: -73.9975,
+    address: "18 E Broadway, New York, NY 10002",
+    lat: 40.713701,
+    lng: -73.997193,
     summary: "A grander, traditional dim sum experience.",
     review: "For a more refined dim sum experience, Golden Unicorn is an excellent choice. The venue itself is a major part of the appeal, offering a grander and more traditional dining-room atmosphere than many of Chinatown's smaller establishments. A great place to enjoy a leisurely dim sum meal."
   },
@@ -110,8 +113,9 @@ const restaurants = [
     cuisine: "Chinese",
     neighbourhood: "Chinatown",
     borough: "Manhattan",
-    lat: 40.7171,
-    lng: -73.9946,
+    address: "25B Henry St, New York, NY 10002",
+    lat: 40.712940,
+    lng: -73.996568,
     summary: "Possibly the best dumplings in New York City.",
     review: "Possibly the best dumplings in New York City. This is a hole-in-the-wall in the most literal sense, but don't let appearances deceive you. The value is extraordinary: you pay in cash, and the chef hands over five dumplings for every dollar. The pork fried dumplings are an absolute must. Five dollars is enough for a genuinely satisfying meal. It's difficult to imagine better value anywhere in the city."
   },
@@ -121,8 +125,9 @@ const restaurants = [
     cuisine: "Mexican",
     neighbourhood: "Sunset Park",
     borough: "Brooklyn",
-    lat: 40.6515,
-    lng: -74.0025,
+    address: "860 5th Ave, Brooklyn, NY 11232",
+    lat: 40.652107,
+    lng: -74.003153,
     summary: "Excellent Tijuana-style tacos from a neighbourhood food-truck institution.",
     review: "Birria Landia without the hype. Somehow, the geniuses at the New York Times haven't quite caught on. Tacos El Bronco is a fantastic food-truck operation specialising in Tijuana-style fare. The birria con queso is the standout: compared with Birria-Landia, there's slightly less cinnamon and consommé, with a greater emphasis on the cheese. At around $4.25 per taco, they're already excellent value, but they'd be a bargain at almost any price."
   },
@@ -132,8 +137,9 @@ const restaurants = [
     cuisine: "Mexican",
     neighbourhood: "Sunset Park",
     borough: "Brooklyn",
-    lat: 40.6487,
-    lng: -74.0068,
+    address: "4021 5th Ave, Brooklyn, NY 11232",
+    lat: 40.650171,
+    lng: -74.004750,
     summary: "Traditional Mexican bakery fare, pan dulce and champurrado.",
     review: "A great stop for traditional Mexican bakery fare. Be sure to try the pan dulce, Mexican sweet bread, alongside a cup of champurrado. This traditional hot drink combines corn masa, cinnamon, chocolate and piloncillo (unrefined cane sugar). A particularly comforting combination."
   },
@@ -143,8 +149,9 @@ const restaurants = [
     cuisine: "Salvadoran",
     neighbourhood: "Sunnyside",
     borough: "Queens",
-    lat: 40.7438,
-    lng: -73.9205,
+    address: "47-55 47th St, Woodside, NY 11377",
+    lat: 40.739444,
+    lng: -73.918309,
     summary: "An understated pupusa spot that deserves more attention.",
     review: "An understated pupusa spot that deserves more attention. Order the revuelta, filled with pork, cheese and beans. Make sure to accompany it with the tomato sauce, hot sauce and pickled onions. A wonderful introduction to Salvadoran comfort food."
   },
@@ -154,8 +161,9 @@ const restaurants = [
     cuisine: "Bosnian",
     neighbourhood: "Astoria",
     borough: "Queens",
-    lat: 40.7645,
-    lng: -73.9238,
+    address: "37-18 34th Ave, Long Island City, NY 11101",
+    lat: 40.757017,
+    lng: -73.921899,
     summary: "A neighbourhood introduction to Bosnian cuisine.",
     review: "A neighbourhood establishment that offers a wonderful introduction to Bosnian cuisine. It is particularly notable for representing a cuisine that remains relatively difficult to find in New York. Order the Bosnian burek and ćevapi, grilled skinless sausages that are a staple of the region."
   },
@@ -165,8 +173,9 @@ const restaurants = [
     cuisine: "Albanian",
     neighbourhood: "Fordham",
     borough: "Bronx",
-    lat: 40.8627,
-    lng: -73.8972,
+    address: "2321 Hughes Ave, Bronx, NY 10458",
+    lat: 40.853934,
+    lng: -73.888212,
     summary: "A distinctive Albanian restaurant in the Bronx's Albanian enclave.",
     review: "Perhaps the quintessential Albanian restaurant in New York's Albanian enclave. The interior is particularly memorable, with wooden floors, walls and ceilings, carpets, jars and ceramics reminiscent of pre-communist Albania. Among our favourites are the feta, mantia, Albanian bread and the traditional mixed grill platter."
   },
@@ -176,8 +185,9 @@ const restaurants = [
     cuisine: "Albanian",
     neighbourhood: "Fordham",
     borough: "Bronx",
-    lat: 40.8612,
-    lng: -73.8991,
+    address: "608 Crescent Ave, Bronx, NY 10458",
+    lat: 40.853379,
+    lng: -73.888548,
     summary: "A traditional burek shop reminiscent of Tirana.",
     review: "This burek shop is reminiscent of the traditional burek shops found throughout Tirana. The ordering process is similarly straightforward to visiting a pizzeria: choose your preferred variety from an assortment of fillings, including cheese, spinach and different meats. A great place to experience one of Albania's most beloved everyday foods."
   },
@@ -187,8 +197,9 @@ const restaurants = [
     cuisine: "Egyptian",
     neighbourhood: "Steinway",
     borough: "Queens",
-    lat: 40.7644,
-    lng: -73.9125,
+    address: "25-48 Steinway St, Astoria, NY 11103",
+    lat: 40.766850,
+    lng: -73.912895,
     summary: "A quintessential feteer shop, with savoury and sweet pastries.",
     review: "Mum Feteer is the quintessential feteer shop in New York. Feteer is a traditional Egyptian layered pastry made by stretching dough paper-thin, folding it with ghee or butter, and baking it until crisp and flaky. There are plenty of fillings to choose from, but we recommend the beef: spiced beef, a copious amount of cheese, peppers and olives. The white sauce and hot sauce on the table elevate the meal further. If you're still hungry, the dessert feteers are decadent and make for a wonderful finish. If you're lucky, you'll catch the chefs putting on a show, spinning the feteer dough across their hands and tossing it between one another in an extraordinary display of athleticism, precision and coordination."
   },
@@ -198,8 +209,9 @@ const restaurants = [
     cuisine: "Egyptian",
     neighbourhood: "Steinway",
     borough: "Queens",
-    lat: 40.7649,
-    lng: -73.9114,
+    address: "24-39 Steinway St, Astoria, NY 11103",
+    lat: 40.768086,
+    lng: -73.911377,
     summary: "Egyptian sweets and pastries for those with a serious sweet tooth.",
     review: "A bakery devoted to Egyptian sweets and pastries, and particularly suited to those with a serious sweet tooth. We recommend the basbousa, a dense, moist semolina cake soaked in syrup and topped with almonds and coconut. A word of warning: the syrup is generous and will leave your fingers sticky, so make sure you have a napkin handy."
   },
@@ -209,8 +221,9 @@ const restaurants = [
     cuisine: "Yemeni",
     neighbourhood: "Van Nest",
     borough: "Bronx",
-    lat: 40.8464,
-    lng: -73.8645,
+    address: "700 Rhinelander Ave, Bronx, NY 10462",
+    lat: 40.847385,
+    lng: -73.866674,
     summary: "Yemeni mandi, maraq and taboon in the Bronx.",
     review: "A Yemeni restaurant in Van Nest, not far from the Bronx Zoo. With each meal, they bring a bowl of maraq, a broth seasoned with spices and lemon, alongside taboon, a large flatbread. We recommend the mandi: tender chicken served over a bed of deeply flavourful rice. The name is associated with the Arabic word for dew, a reference to the tenderness of the meat."
   },
@@ -220,8 +233,9 @@ const restaurants = [
     cuisine: "Mexican",
     neighbourhood: "Jackson Heights",
     borough: "Queens",
-    lat: 40.7552,
-    lng: -73.8831,
+    address: "77-05 Roosevelt Ave, Jackson Heights, NY 11372",
+    lat: 40.747414,
+    lng: -73.888446,
     summary: "Some of the city's most flavourful Tijuana-style birria.",
     review: "Birria-Landia has been a household name ever since the New York Times ventured beyond its usual stomping grounds on the Upper East Side and around Prospect Park to discover that Queens has some excellent food, too. The Times' occasional cosplay as a real New Yorker does little to diminish Birria-Landia's greatness. It serves some of the most flavourful Tijuana-style birria in the city, and at around $3.50 per taco, the value is hard to beat. The meat is deeply spiced, with an intense cinnamon undertone, while the consommé makes the whole experience. One of the best meals in the city."
   },
@@ -231,8 +245,9 @@ const restaurants = [
     cuisine: "Nepalese",
     neighbourhood: "Jackson Heights",
     borough: "Queens",
-    lat: 40.7488,
-    lng: -73.8862,
+    address: "74-15 Roosevelt Ave, Jackson Heights, NY 11372",
+    lat: 40.747101,
+    lng: -73.890901,
     summary: "Fantastic Nepalese food, especially momos and sel roti.",
     review: "Fantastic Nepalese food, with the momos an absolute must-order. We would also recommend the sel roti, a traditional Nepalese ring-shaped sweet fried bread made from rice batter. Crisp on the outside and soft within, it is served here with a tomato sauce. Particularly enjoyable on a warm day."
   },
@@ -242,8 +257,9 @@ const restaurants = [
     cuisine: "Tibetan",
     neighbourhood: "Jackson Heights",
     borough: "Queens",
-    lat: 40.7472,
-    lng: -73.8912,
+    address: "74-17 Roosevelt Ave, Jackson Heights, NY 11372",
+    lat: 40.747053,
+    lng: -73.890828,
     summary: "Tibetan momos, thenthuk and tingmo in Jackson Heights.",
     review: "Named after Tibet's holiest city, NY Lhasa clearly holds a special place in the lives of many Tibetan New Yorkers. You'll often see monks from the nearby monastery eating here. The momos are terrific and come steamed, fried or ‘C’ style; the C on the menu means chilli, and in this case the momos are fried before being tossed in a spicy Tibetan hot sauce. We would also recommend the fried thenthuk, a flavourful chicken dish with mushrooms, bell peppers and thick, hand-cut noodles. The food can be relatively spicy, so order some tingmo, a steamed Tibetan bread that makes a great addition to the meal."
   },
@@ -253,8 +269,9 @@ const restaurants = [
     cuisine: "Indian & Pakistani",
     neighbourhood: "Jackson Heights",
     borough: "Queens",
-    lat: 40.7496,
-    lng: -73.8903,
+    address: "73-01 37th Rd, Jackson Heights, NY 11372",
+    lat: 40.747332,
+    lng: -73.892215,
     summary: "Kebabs, momos and lassi overlooking the 74th Street transit hub.",
     review: "A favourite of Mayor Mamdani's, Kebab King is well worth a visit. Tucked away on the second floor, it offers the opportunity to sit overlooking the busy streets around the 74th Street–Roosevelt Avenue transit hub. The food is excellent: spicy kebabs and momos pair particularly well with a sweet lassi. The upstairs setting also makes for a great vantage point from which to watch the neighbourhood go by."
   }
@@ -271,25 +288,25 @@ const culturalAreas = [
     id: "chinatown",
     name: "Chinatown",
     cuisines: ["Chinese"],
-    polygon: [[40.7214,-73.9995],[40.7205,-73.9918],[40.7140,-73.9912],[40.7115,-73.9975],[40.7140,-74.0017],[40.7190,-74.0015]]
+    polygon: [[40.7192,-73.9981],[40.7163,-73.9893],[40.7139,-73.9896],[40.7118,-73.9955],[40.7122,-73.9980],[40.7146,-74.0005]]
   },
   {
     id: "flushing",
     name: "Flushing",
     cuisines: ["Chinese"],
-    polygon: [[40.7652,-73.8370],[40.7655,-73.8260],[40.7570,-73.8230],[40.7520,-73.8305],[40.7555,-73.8385]]
+    polygon: [[40.7636,-73.8345],[40.7633,-73.8262],[40.7585,-73.8245],[40.7530,-73.8258],[40.7535,-73.8305],[40.7578,-73.8345]]
   },
   {
     id: "bensonhurst",
     name: "Bensonhurst",
     cuisines: ["Chinese"],
-    polygon: [[40.6170,-74.0015],[40.6175,-73.9870],[40.6070,-73.9840],[40.6040,-73.9930],[40.6080,-74.0020]]
+    polygon: [[40.6096,-74.0007],[40.5993,-73.9856],[40.5961,-73.9880],[40.6064,-74.0031]]
   },
   {
     id: "sunset-park",
     name: "Sunset Park",
     cuisines: ["Mexican"],
-    polygon: [[40.6595,-74.0120],[40.6580,-73.9970],[40.6440,-73.9970],[40.6420,-74.0085],[40.6480,-74.0140]]
+    polygon: [[40.6551,-74.0037],[40.6532,-74.0000],[40.6395,-74.0147],[40.6412,-74.0181]]
   },
   {
     id: "sunnyside",
@@ -301,53 +318,53 @@ const culturalAreas = [
     id: "astoria",
     name: "Astoria",
     cuisines: ["Bosnian"],
-    polygon: [[40.7720,-73.9300],[40.7720,-73.9160],[40.7610,-73.9140],[40.7580,-73.9240],[40.7640,-73.9320]]
+    polygon: [[40.7620,-73.9300],[40.7590,-73.9190],[40.7545,-73.9205],[40.7555,-73.9320]]
   },
   {
     id: "fordham",
     name: "Fordham",
     cuisines: ["Albanian"],
-    polygon: [[40.8680,-73.9050],[40.8685,-73.8900],[40.8570,-73.8880],[40.8550,-73.9000],[40.8600,-73.9070]]
+    polygon: [[40.8612,-73.8908],[40.8596,-73.8820],[40.8555,-73.8800],[40.8490,-73.8845],[40.8510,-73.8950]]
   },
   {
     id: "steinway",
     name: "Steinway",
     cuisines: ["Egyptian"],
-    polygon: [[40.7710,-73.9180],[40.7715,-73.9060],[40.7610,-73.9040],[40.7590,-73.9130],[40.7640,-73.9200]]
+    polygon: [[40.7701,-73.9117],[40.7692,-73.9089],[40.7634,-73.9142],[40.7643,-73.9170]]
   },
   {
     id: "van-nest",
     name: "Van Nest",
     cuisines: ["Yemeni"],
-    polygon: [[40.8520,-73.8720],[40.8520,-73.8590],[40.8410,-73.8570],[40.8390,-73.8670],[40.8440,-73.8740]]
+    polygon: [[40.8520,-73.8695],[40.8520,-73.8640],[40.8445,-73.8640],[40.8445,-73.8695]]
   },
   {
     id: "jackson-heights-mexican",
     name: "Jackson Heights",
     cuisines: ["Mexican"],
     flagOffset: -0.008,
-    polygon: [[40.7590,-73.8890],[40.7590,-73.8790],[40.7520,-73.8780],[40.7500,-73.8850],[40.7540,-73.8910]]
+    polygon: [[40.7486,-73.8900],[40.7497,-73.8765],[40.7474,-73.8765],[40.7463,-73.8900]]
   },
   {
     id: "jackson-heights-nepalese",
     name: "Jackson Heights",
     cuisines: ["Nepalese"],
     flagOffset: -0.003,
-    polygon: [[40.7530,-73.8910],[40.7530,-73.8810],[40.7450,-73.8800],[40.7430,-73.8870],[40.7480,-73.8930]]
+    polygon: [[40.7478,-73.8917],[40.7478,-73.8880],[40.7462,-73.8878],[40.7462,-73.8915]]
   },
   {
     id: "jackson-heights-tibetan",
     name: "Jackson Heights",
     cuisines: ["Tibetan"],
     flagOffset: 0.003,
-    polygon: [[40.7510,-73.8970],[40.7510,-73.8870],[40.7430,-73.8860],[40.7410,-73.8930],[40.7460,-73.8990]]
+    polygon: [[40.7490,-73.8920],[40.7490,-73.8895],[40.7460,-73.8893],[40.7460,-73.8918]]
   },
   {
     id: "jackson-heights-south-asian",
     name: "Jackson Heights",
     cuisines: ["Indian & Pakistani"],
     flagOffset: 0.008,
-    polygon: [[40.7550,-73.8970],[40.7550,-73.8870],[40.7470,-73.8850],[40.7450,-73.8930],[40.7500,-73.9000]]
+    polygon: [[40.7497,-73.8932],[40.7497,-73.8905],[40.7468,-73.8903],[40.7468,-73.8930]]
   }
 ];
 
@@ -661,26 +678,31 @@ function getFlagPosition(area) {
    works. This is important for the Reviews section.
    --------------------------------------------------------- */
 
-function initialiseMap() {
+async function initialiseMap() {
   const mapFallback = document.getElementById("map-fallback");
 
-  if (typeof L === "undefined") {
-    mapFallback.hidden = false;
-    console.warn("Leaflet did not load. Map disabled; reviews remain available.");
-    return;
-  }
-
   try {
+    // Load Leaflet and MapLibre lazily, after reviews have already rendered.
+    const leafletModule = await import("https://esm.sh/leaflet@1.9.4");
+    L = leafletModule.default || leafletModule;
+
+    const maplibreModule = await import("https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dist/maplibre-gl.mjs");
+
+    // The Leaflet adapter is a UMD plugin: it reads these globals and adds
+    // maplibreGL() to the Leaflet object.
+    window.L = L;
+    window.maplibregl = maplibreModule;
+    await import("https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js");
+
     map = L.map("map", {
       zoomControl: true,
       scrollWheelZoom: true
     }).setView([40.735, -73.94], 11);
 
-    // OpenFreeMap's Positron style (the first selected basemap option).
-    // Keep this exact style URL; it is the hosted Positron vector style.
-    maplibreGL({
-      style: "https://tiles.openfreemap.org/styles/positron",
-      attribution: '&copy; <a href="https://openfreemap.org/">OpenFreeMap</a> · &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    // Maptoolkit Summer basemap.
+    L.maplibreGL({
+      style: "https://styles.maptoolkit.org/summer.json",
+      attribution: '&copy; <a href="https://www.maptoolkit.org/copyright/">Maptoolkit</a> · &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
     enclaveLayer = L.layerGroup().addTo(map);
@@ -696,7 +718,7 @@ function initialiseMap() {
     setTimeout(() => map.invalidateSize(), 250);
   } catch (error) {
     console.error("Map initialisation failed:", error);
-    mapFallback.hidden = false;
+    if (mapFallback) mapFallback.hidden = false;
     map = null;
   }
 }
