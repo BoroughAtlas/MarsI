@@ -636,10 +636,14 @@ modalMapLink.addEventListener("click", () => {
    9. MAP ICONS
    --------------------------------------------------------- */
 
-function createRestaurantIcon() {
+function createRestaurantIcon(cuisine) {
+  // The dot uses the same colour as its cuisine's enclave area.
+  const info = cuisineInfo[cuisine];
+  const color = info ? info.color : "#82927c";
+
   return L.divIcon({
     className: "restaurant-marker-wrap",
-    html: '<div class="restaurant-marker"></div>',
+    html: `<div class="restaurant-marker" style="background: ${color}"></div>`,
     iconSize: [16, 16],
     iconAnchor: [8, 8]
   });
@@ -676,7 +680,8 @@ function getFlagPosition(area) {
    BASEMAP STYLE
    Maptoolkit Summer without highways, primary roads or
    ramps. The blue tint on the remaining road details is
-   turned to grey. Water, parks and land are unchanged.
+   turned to grey, and rail lines are thin light grey.
+   Water, parks and land are unchanged.
    --------------------------------------------------------- */
 
 const basemapStyleUrl = "https://styles.maptoolkit.org/summer.json";
@@ -695,14 +700,29 @@ function removeBlue(paint) {
   );
 }
 
+// Turns the gold rail colours into light grey. Transparency is kept,
+// so tracks that were hidden at some zoom levels stay hidden.
+function greyRail(paint) {
+  return JSON.parse(
+    JSON.stringify(paint).replace(/hsla\(\s*45\s*,\s*[\d.]+%\s*,\s*[\d.]+%/g, "hsla(0, 0%, 78%")
+  );
+}
+
+// Thin line width for Metro-North, NJ Transit, LIRR and other rail.
+const railWidth = ["interpolate", ["linear"], ["zoom"], 10, 0.6, 15, 1, 19, 2];
+
 async function loadBasemapStyle() {
   const response = await fetch(basemapStyleUrl);
   if (!response.ok) throw new Error(`Basemap style request failed: ${response.status}`);
 
   const style = await response.json();
 
-  // These layers only draw the blue highways and their shields.
-  const removedLayers = ["road_major_dark", "road_major_dark_bridge", "road_major_shield"];
+  // Blue highways and their shields, then the rail cross-ties and
+  // bridge shadow that made the rail lines look thick.
+  const removedLayers = [
+    "road_major_dark", "road_major_dark_bridge", "road_major_shield",
+    "road_rail_hatching", "road_rail_hatching_bridge", "road_rail_blur_bridge"
+  ];
   style.layers = style.layers.filter(layer => !removedLayers.includes(layer.id));
 
   style.layers.forEach(layer => {
@@ -714,6 +734,12 @@ async function loadBasemapStyle() {
     }
 
     if (layer.paint) layer.paint = removeBlue(layer.paint);
+
+    // Track lines only; station and line names are left as they are.
+    if (["road_rail", "road_rail_bridge", "road_rail_tunnel"].includes(layer.id)) {
+      layer.paint = greyRail(layer.paint);
+      layer.paint["line-width"] = railWidth;
+    }
   });
 
   return style;
@@ -815,7 +841,7 @@ function createAreaLayers() {
 function createRestaurantMarkers() {
   restaurants.forEach(restaurant => {
     const marker = L.marker([restaurant.lat, restaurant.lng], {
-      icon: createRestaurantIcon(),
+      icon: createRestaurantIcon(restaurant.cuisine),
       title: restaurant.name,
       riseOnHover: true
     });
