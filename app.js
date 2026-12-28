@@ -673,6 +673,54 @@ function getFlagPosition(area) {
 
 
 /* ---------------------------------------------------------
+   BASEMAP STYLE
+   Maptoolkit Summer without highways, primary roads or
+   ramps. The blue tint on the remaining road details is
+   turned to grey. Water, parks and land are unchanged.
+   --------------------------------------------------------- */
+
+const basemapStyleUrl = "https://styles.maptoolkit.org/summer.json";
+
+// True for highways, primary roads and on/off ramps.
+const isMajorRoad = [
+  "any",
+  ["in", ["get", "type"], ["literal", ["motorway", "trunk", "primary"]]],
+  ["==", ["get", "ramp"], 1]
+];
+
+// Turns every blue-hued (225) colour into grey of the same lightness.
+function removeBlue(paint) {
+  return JSON.parse(
+    JSON.stringify(paint).replace(/hsla\(\s*225\s*,\s*[\d.]+%/g, "hsla(0, 0%")
+  );
+}
+
+async function loadBasemapStyle() {
+  const response = await fetch(basemapStyleUrl);
+  if (!response.ok) throw new Error(`Basemap style request failed: ${response.status}`);
+
+  const style = await response.json();
+
+  // These layers only draw the blue highways and their shields.
+  const removedLayers = ["road_major_dark", "road_major_dark_bridge", "road_major_shield"];
+  style.layers = style.layers.filter(layer => !removedLayers.includes(layer.id));
+
+  style.layers.forEach(layer => {
+    if (!["road", "road_label"].includes(layer["source-layer"])) return;
+
+    // Shared layers keep secondary and tertiary streets only.
+    if (layer.id.startsWith("road_major")) {
+      layer.filter = ["all", layer.filter, ["!", isMajorRoad]];
+    }
+
+    if (layer.paint) layer.paint = removeBlue(layer.paint);
+  });
+
+  return style;
+}
+
+
+/* ---------------------------------------------------------
    10. INITIALISE MAP
    If Leaflet is unavailable, the rest of the website still
    works. This is important for the Reviews section.
@@ -694,16 +742,24 @@ async function initialiseMap() {
     window.maplibregl = maplibreModule;
     await import("https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js");
 
+    // If the style cannot be loaded, pins and areas still appear.
+    const basemapStyle = await loadBasemapStyle().catch(error => {
+      console.warn("Basemap unavailable:", error);
+      return null;
+    });
+
     map = L.map("map", {
       zoomControl: true,
       scrollWheelZoom: true
     }).setView([40.735, -73.94], 11);
 
     // Maptoolkit Summer basemap.
-    L.maplibreGL({
-      style: "https://styles.maptoolkit.org/summer.json",
-      attribution: '&copy; <a href="https://www.maptoolkit.org/copyright/">Maptoolkit</a> · &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
+    if (basemapStyle) {
+      L.maplibreGL({
+        style: basemapStyle,
+        attribution: '&copy; <a href="https://www.maptoolkit.org/copyright/">Maptoolkit</a> · &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
+    }
 
     enclaveLayer = L.layerGroup().addTo(map);
     flagLayer = L.layerGroup().addTo(map);
