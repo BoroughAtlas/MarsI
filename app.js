@@ -74,6 +74,66 @@ const cuisineInfo = {
     flag: "🇮🇳 🇵🇰",
     description: "Kebabs, momos and South Asian cooking.",
     color: "#82905f"
+  },
+  "Bukharan Uzbek": {
+    flag: "🇺🇿",
+    description: "Plov, manti, chebureki and Bukharan Jewish cooking.",
+    color: "#3f8a86"
+  },
+  "Former Soviet": {
+    flag: "🍢",
+    description: "Uzbek, Caucasian and Russian dishes under one roof.",
+    color: "#5f6f52"
+  },
+  "Georgian": {
+    flag: "🇬🇪",
+    description: "Khachapuri and Georgian baking.",
+    color: "#9c4f6e"
+  },
+  "Malaysian": {
+    flag: "🇲🇾",
+    description: "Nasi lemak, roti canai, laksa and Malaysian snacks.",
+    color: "#a8842a"
+  },
+  "Thai": {
+    flag: "🇹🇭",
+    description: "Isan dishes, noodles, curries and Thai sweets.",
+    color: "#8a4fa0"
+  },
+  "Indonesian": {
+    flag: "🇮🇩",
+    description: "Rendang, satay, sambal and Indonesian groceries.",
+    color: "#b8456b"
+  },
+  "Jewish": {
+    flag: "🥯",
+    description: "Kosher bakeries, delis and Hasidic food shops.",
+    color: "#4a5a8a"
+  },
+  "Palestinian": {
+    flag: "🇵🇸",
+    description: "Knafeh, musakhan and Palestinian home cooking.",
+    color: "#2e5d4b"
+  },
+  "Italian": {
+    flag: "🇮🇹",
+    description: "Pork stores, pastry shops and Italian dining rooms.",
+    color: "#4f9a4f"
+  },
+  "Sri Lankan": {
+    flag: "🇱🇰",
+    description: "Hoppers, lamprais, curries and Sri Lankan groceries.",
+    color: "#8b5a2b"
+  },
+  "Colombian": {
+    flag: "🇨🇴",
+    description: "Bakeries, arepas and bandeja paisa.",
+    color: "#d4a017"
+  },
+  "Ecuadorian": {
+    flag: "🇪🇨",
+    description: "Encebollado, hornado and Ecuadorian bakeries.",
+    color: "#2b8cbe"
   }
 };
 
@@ -260,6 +320,7 @@ const restaurants = [
     address: "74-17 Roosevelt Ave, Jackson Heights, NY 11372",
     lat: 40.747053,
     lng: -73.890828,
+    flagSide: "left",
     summary: "Tibetan momos, thenthuk and tingmo in Jackson Heights.",
     review: "Named after Tibet's holiest city, NY Lhasa clearly holds a special place in the lives of many Tibetan New Yorkers. You'll often see monks from the nearby monastery eating here. The momos are terrific and come steamed, fried or ‘C’ style; the C on the menu means chilli, and in this case the momos are fried before being tossed in a spicy Tibetan hot sauce. We would also recommend the fried thenthuk, a flavourful chicken dish with mushrooms, bell peppers and thick, hand-cut noodles. The food can be relatively spicy, so order some tingmo, a steamed Tibetan bread that makes a great addition to the meal."
   },
@@ -274,6 +335,67 @@ const restaurants = [
     lng: -73.892215,
     summary: "Kebabs, momos and lassi overlooking the 74th Street transit hub.",
     review: "A favourite of Mayor Mamdani's, Kebab King is well worth a visit. Tucked away on the second floor, it offers the opportunity to sit overlooking the busy streets around the 74th Street–Roosevelt Avenue transit hub. The food is excellent: spicy kebabs and momos pair particularly well with a sweet lassi. The upstairs setting also makes for a great vantage point from which to watch the neighbourhood go by."
+  },
+  {
+    id: "lhasa-fast-food",
+    name: "Lhasa Fast Food",
+    cuisine: "Tibetan",
+    neighbourhood: "Jackson Heights",
+    borough: "Queens",
+    address: "76-03 37th Ave, Jackson Heights, NY 11372",
+    lat: 40.749354,
+    lng: -73.889748,
+    summary: "A lowkey Tibetan spot with amazing momos and breads, away from the Roosevelt Avenue rush.",
+    review: "A lowkey Tibetan restaurant on 37th Avenue, insulated from the noise of the 7 train running above Roosevelt Avenue and from the crowds below. This place has amazing momos as well as breads. We particularly enjoyed the Amdo bread, a crusty, leavened Tibetan bread from the Amdo region of northeastern Tibet. Theirs had a slightly chewy interior and dark charred spots, like leopard spotting. We also enjoyed the laphing, a cold mung bean starch noodle with a very spicy sauce. It is definitely worth getting the bodja, a Tibetan milk tea which pairs well with the meal."
+  },
+  {
+    id: "marakand",
+    name: "Marakand",
+    cuisine: "Bukharan Uzbek",
+    neighbourhood: "Rego Park",
+    borough: "Queens",
+    address: "98-98 Queens Blvd, Rego Park, NY 11374",
+    lat: 40.727120,
+    lng: -73.854985,
+    summary: "Great Bukharan cooking, with generous plov and juicy lyulya kebabs.",
+    review: "A great Bukharan Jewish restaurant offering amazing Uzbek staples: manti, plov and samsa. The plov is always served in generous portions, and the lyulya kebabs were incredible and juicy. They also serve gözleme, a Turkic flatbread."
+  },
+  {
+    id: "cheburechnaya",
+    name: "Cheburechnaya",
+    cuisine: "Bukharan Uzbek",
+    neighbourhood: "Rego Park",
+    borough: "Queens",
+    address: "92-09 63rd Dr, Rego Park, NY 11374",
+    lat: 40.727668,
+    lng: -73.864085,
+    summary: "Come for the chebureki, stay for the manti and one of the city's best plovs.",
+    review: "Because the restaurant is named for the cheburek, a large, crispy, half-moon fried turnover made from thin unleavened dough stuffed with seasoned ground meat and onions, this was the first thing that I tried. However, the show was stolen by the manti, an Uzbek dumpling, and the plov. I went with a friend, and the plov would have been enough for both of us. It had a fairly intense lamb flavour, given that the rice was cooked in lamb fat. I would consider this one of the best plovs in the city. Make sure you like the taste of lamb if you order it. You will always leave this place stuffed and happy."
+  },
+  {
+    id: "euroasia-cafe",
+    name: "Euroasia Cafe",
+    cuisine: "Former Soviet",
+    neighbourhood: "Brighton Beach",
+    borough: "Brooklyn",
+    address: "602 Brighton Beach Ave, Brooklyn, NY 11235",
+    lat: 40.577405,
+    lng: -73.961286,
+    summary: "Uzbek, Caucasian and Russian dishes side by side, with especially good kebabs.",
+    review: "Euroasia Cafe sits somewhere between cuisines, with Uzbek dishes alongside Caucasian and Russian ones. Some of the dishes are distinctly Uzbek, like the carrot salad, while others are more Russian, like beef stroganoff. Fairly good, especially the kebabs."
+  },
+  {
+    id: "little-georgia",
+    name: "Little Georgia",
+    cuisine: "Georgian",
+    neighbourhood: "Brighton Beach",
+    borough: "Brooklyn",
+    address: "3089 Brighton 6th St, Brooklyn, NY 11235",
+    lat: 40.577291,
+    lng: -73.961257,
+    flagSide: "left",
+    summary: "A Georgian bakery serving freshly made Adjaruli khachapuri near the boardwalk.",
+    review: "This Georgian bakery is certainly worth checking out. We recommend the khachapuri, a true Georgian staple: a sort of cheese boat filled with salted white Georgian cheeses like sulguni and imeruli. Theirs is Adjaruli style, the canoe-shaped bread, with the cheese topped with butter and an egg yolk. They make it fresh, so allow around 15 minutes, which is just enough time to walk on the Brighton Beach boardwalk and take in the Atlantic views."
   }
 ];
 
@@ -281,6 +403,10 @@ const restaurants = [
 /* ---------------------------------------------------------
    3. CULTURAL AREAS
    Approximate editorial shapes, not official boundaries.
+   Newer shapes follow the streets where each community's
+   shops and restaurants cluster.
+   Optional: flagAt moves an area's flag, label renames it
+   in the hover tooltip.
    --------------------------------------------------------- */
 
 const culturalAreas = [
@@ -291,10 +417,16 @@ const culturalAreas = [
     polygon: [[40.7192,-73.9981],[40.7163,-73.9893],[40.7139,-73.9896],[40.7118,-73.9955],[40.7122,-73.9980],[40.7146,-74.0005]]
   },
   {
+    id: "chinatown-malaysian",
+    name: "Chinatown",
+    cuisines: ["Malaysian"],
+    polygon: [[40.71510,-73.99778],[40.71481,-73.99728],[40.71455,-73.99729],[40.71437,-73.99755],[40.71448,-73.99816],[40.71398,-73.99828],[40.71370,-73.99851],[40.71363,-73.99894],[40.71381,-73.99931],[40.71414,-73.99940],[40.71598,-73.99900],[40.71673,-73.99869],[40.71699,-73.99841],[40.71701,-73.99797],[40.71680,-73.99764],[40.71647,-73.99761],[40.71589,-73.99786],[40.71580,-73.99758],[40.71548,-73.99741],[40.71516,-73.99758]]
+  },
+  {
     id: "flushing",
     name: "Flushing",
     cuisines: ["Chinese"],
-    polygon: [[40.7636,-73.8345],[40.7633,-73.8262],[40.7585,-73.8245],[40.7530,-73.8258],[40.7535,-73.8305],[40.7578,-73.8345]]
+    polygon: [[40.75277,-73.82584],[40.74610,-73.82473],[40.74341,-73.82467],[40.74280,-73.82499],[40.74254,-73.82578],[40.74278,-73.82658],[40.74339,-73.82693],[40.74594,-73.82697],[40.75277,-73.82811],[40.75279,-73.82962],[40.75409,-73.83332],[40.75842,-73.83548],[40.76403,-73.83449],[40.76422,-73.83425],[40.76482,-73.82955],[40.76360,-73.82646],[40.76026,-73.82551],[40.75807,-73.82452],[40.75643,-73.82450],[40.75506,-73.82137],[40.75024,-73.81670],[40.74943,-73.81645],[40.74872,-73.81702],[40.74853,-73.81807],[40.74896,-73.81900],[40.75355,-73.82344],[40.75402,-73.82461],[40.75298,-73.82470],[40.75277,-73.82500]]
   },
   {
     id: "bensonhurst",
@@ -339,6 +471,20 @@ const culturalAreas = [
     polygon: [[40.8520,-73.8695],[40.8520,-73.8640],[40.8445,-73.8640],[40.8445,-73.8695]]
   },
   {
+    id: "jackson-heights-colombian",
+    name: "Jackson Heights",
+    cuisines: ["Colombian"],
+    flagAt: [40.751,-73.8745],
+    polygon: [[40.74816,-73.87602],[40.74771,-73.87636],[40.74758,-73.87702],[40.74774,-73.87739],[40.74766,-73.87945],[40.74748,-73.88217],[40.74687,-73.88625],[40.74696,-73.88683],[40.74733,-73.88716],[40.74778,-73.88704],[40.74803,-73.88655],[40.74824,-73.88513],[40.74883,-73.88474],[40.74892,-73.88539],[40.74944,-73.88585],[40.75005,-73.88569],[40.75040,-73.88501],[40.75053,-73.88417],[40.75584,-73.88495],[40.75621,-73.88481],[40.75639,-73.88437],[40.75629,-73.88389],[40.75596,-73.88365],[40.75072,-73.88289],[40.75125,-73.87658],[40.75189,-73.87326],[40.75180,-73.87245],[40.75130,-73.87197],[40.75068,-73.87209],[40.75031,-73.87274],[40.74974,-73.87573]]
+  },
+  {
+    id: "jackson-heights-ecuadorian",
+    name: "Jackson Heights",
+    cuisines: ["Ecuadorian"],
+    flagAt: [40.749,-73.874],
+    polygon: [[40.74818,-73.88439],[40.74834,-73.88389],[40.74821,-73.88347],[40.74856,-73.87920],[40.74942,-73.87472],[40.74956,-73.87288],[40.74943,-73.87229],[40.74901,-73.87200],[40.74856,-73.87218],[40.74834,-73.87272],[40.74821,-73.87438],[40.74734,-73.87897],[40.74699,-73.88318],[40.74646,-73.88318],[40.74608,-73.88339],[40.74592,-73.88389],[40.74608,-73.88439],[40.74688,-73.88460],[40.74674,-73.88626],[40.74600,-73.89042],[40.74608,-73.89102],[40.74646,-73.89138],[40.74692,-73.89128],[40.74720,-73.89078],[40.74795,-73.88658]]
+  },
+  {
     id: "jackson-heights-mexican",
     name: "Jackson Heights",
     cuisines: ["Mexican"],
@@ -357,7 +503,7 @@ const culturalAreas = [
     name: "Jackson Heights",
     cuisines: ["Tibetan"],
     flagOffset: 0.003,
-    polygon: [[40.7490,-73.8920],[40.7490,-73.8895],[40.7460,-73.8893],[40.7460,-73.8918]]
+    polygon: [[40.7497,-73.8920],[40.7497,-73.8892],[40.7460,-73.8893],[40.7460,-73.8918]]
   },
   {
     id: "jackson-heights-south-asian",
@@ -365,6 +511,84 @@ const culturalAreas = [
     cuisines: ["Indian & Pakistani"],
     flagOffset: 0.008,
     polygon: [[40.7497,-73.8932],[40.7497,-73.8905],[40.7468,-73.8903],[40.7468,-73.8930]]
+  },
+  {
+    id: "corona-ecuadorian",
+    name: "Corona",
+    cuisines: ["Ecuadorian"],
+    polygon: [[40.75291,-73.86510],[40.75266,-73.86548],[40.75269,-73.86597],[40.75297,-73.86630],[40.75642,-73.86778],[40.75665,-73.86944],[40.75628,-73.87287],[40.75642,-73.87357],[40.75690,-73.87394],[40.75743,-73.87376],[40.75772,-73.87313],[40.75811,-73.86952],[40.75787,-73.86797],[40.75885,-73.86215],[40.75878,-73.86143],[40.75834,-73.86099],[40.75779,-73.86108],[40.75745,-73.86165],[40.75660,-73.86649],[40.75329,-73.86506]]
+  },
+  {
+    id: "elmhurst-thai",
+    name: "Elmhurst",
+    cuisines: ["Thai"],
+    flagAt: [40.74395,-73.88815],
+    polygon: [[40.74345,-73.88340],[40.74327,-73.88303],[40.74295,-73.88294],[40.74266,-73.88317],[40.74259,-73.88360],[40.74293,-73.88589],[40.74278,-73.88647],[40.74279,-73.88770],[40.74251,-73.88789],[40.74241,-73.88837],[40.74259,-73.88881],[40.74264,-73.88966],[40.74306,-73.89006],[40.74357,-73.88996],[40.74388,-73.88941],[40.74399,-73.88880],[40.74434,-73.88856],[40.74444,-73.88808],[40.74417,-73.88761],[40.74414,-73.88633],[40.74378,-73.88567]]
+  },
+  {
+    id: "elmhurst-malaysian",
+    name: "Elmhurst",
+    cuisines: ["Malaysian"],
+    polygon: [[40.74203,-73.88160],[40.74137,-73.88028],[40.74097,-73.87994],[40.74049,-73.88006],[40.74023,-73.88059],[40.74033,-73.88122],[40.74129,-73.88332],[40.74177,-73.88340],[40.74216,-73.88301],[40.74246,-73.88298],[40.74268,-73.88263],[40.74265,-73.88218]]
+  },
+  {
+    id: "elmhurst-indonesian",
+    name: "Elmhurst",
+    cuisines: ["Indonesian"],
+    polygon: [[40.73722,-73.87415],[40.73689,-73.87390],[40.73652,-73.87404],[40.73634,-73.87447],[40.73617,-73.87740],[40.73584,-73.87823],[40.73609,-73.87897],[40.73689,-73.87997],[40.73747,-73.88027],[40.73804,-73.87994],[40.73817,-73.87950],[40.74135,-73.87917],[40.74163,-73.88019],[40.74202,-73.88076],[40.74261,-73.88080],[40.74304,-73.88028],[40.74307,-73.87951],[40.74277,-73.87841],[40.74233,-73.87728],[40.74188,-73.87679],[40.74129,-73.87686],[40.74092,-73.87745],[40.74096,-73.87807],[40.73797,-73.87838],[40.73717,-73.87741],[40.73732,-73.87463]]
+  },
+  {
+    id: "south-williamsburg-jewish",
+    name: "South Williamsburg",
+    cuisines: ["Jewish"],
+    polygon: [[40.70888,-73.96812],[40.70953,-73.96444],[40.70863,-73.96225],[40.70802,-73.95983],[40.70699,-73.95786],[40.70609,-73.95028],[40.70445,-73.94880],[40.70264,-73.94751],[40.70032,-73.94994],[40.69862,-73.95374],[40.69801,-73.95717],[40.69816,-73.95951],[40.69994,-73.96188],[40.70325,-73.96430],[40.70594,-73.96739]]
+  },
+  {
+    id: "rego-park-uzbek",
+    name: "Rego Park",
+    cuisines: ["Bukharan Uzbek"],
+    polygon: [[40.72512,-73.85982],[40.72553,-73.86037],[40.72612,-73.86037],[40.72654,-73.85983],[40.72713,-73.85801],[40.72773,-73.85968],[40.72750,-73.86265],[40.72667,-73.86353],[40.72666,-73.86462],[40.72724,-73.86540],[40.72861,-73.86534],[40.72953,-73.86495],[40.72997,-73.86382],[40.73016,-73.85991],[40.73277,-73.85744],[40.73304,-73.85686],[40.73325,-73.85055],[40.73453,-73.84969],[40.73489,-73.84914],[40.73484,-73.84842],[40.73442,-73.84795],[40.73387,-73.84801],[40.72979,-73.85065],[40.72790,-73.85287],[40.72772,-73.85155],[40.72731,-73.85071],[40.72657,-73.85050],[40.72593,-73.85103],[40.72576,-73.85201],[40.72625,-73.85555],[40.72512,-73.85905]]
+  },
+  {
+    id: "homecrest-uzbek",
+    name: "Homecrest",
+    cuisines: ["Bukharan Uzbek"],
+    label: "Uzbek",
+    polygon: [[40.59905,-73.96019],[40.59968,-73.95572],[40.59992,-73.95531],[40.60066,-73.95087],[40.60048,-73.94995],[40.59985,-73.94947],[40.59915,-73.94971],[40.59878,-73.95053],[40.59808,-73.95469],[40.59816,-73.95543],[40.59755,-73.95981],[40.59766,-73.96056],[40.59815,-73.96099],[40.59873,-73.96084]]
+  },
+  {
+    id: "brighton-uzbek",
+    name: "Brighton Beach",
+    cuisines: ["Bukharan Uzbek"],
+    label: "Uzbek",
+    polygon: [[40.57891,-73.96060],[40.58704,-73.96132],[40.58836,-73.96115],[40.58854,-73.96067],[40.58841,-73.96015],[40.58755,-73.95987],[40.58709,-73.95182],[40.58688,-73.95130],[40.58646,-73.95111],[40.58605,-73.95138],[40.58591,-73.95194],[40.58637,-73.95977],[40.57902,-73.95912],[40.57877,-73.95493],[40.57846,-73.95408],[40.57777,-73.95376],[40.57711,-73.95417],[40.57687,-73.95507],[40.57714,-73.95957],[40.57646,-73.96113],[40.57626,-73.96314],[40.57645,-73.96406],[40.57708,-73.96453],[40.57778,-73.96429],[40.57814,-73.96346],[40.57831,-73.96174]]
+  },
+  {
+    id: "bay-ridge-italian",
+    name: "Bay Ridge",
+    cuisines: ["Italian"],
+    flagAt: [40.6223,-74.0316],
+    polygon: [[40.62183,-74.03109],[40.61745,-74.03303],[40.61716,-74.03335],[40.61713,-74.03385],[40.61737,-74.03423],[40.61775,-74.03427],[40.62215,-74.03232],[40.62439,-74.03152],[40.62502,-74.03167],[40.63214,-74.02880],[40.63457,-74.02708],[40.63494,-74.02648],[40.63487,-74.02572],[40.63442,-74.02523],[40.63383,-74.02532],[40.63161,-74.02691],[40.62458,-74.02973],[40.62412,-74.03027]]
+  },
+  {
+    id: "bay-ridge-yemeni",
+    name: "Bay Ridge",
+    cuisines: ["Yemeni"],
+    flagAt: [40.6275,-74.0234],
+    polygon: [[40.62859,-74.02422],[40.63545,-74.02160],[40.63603,-74.02101],[40.63612,-74.02007],[40.63567,-74.01932],[40.63495,-74.01920],[40.63023,-74.02091],[40.62704,-74.02227],[40.62502,-74.02343],[40.62451,-74.02412],[40.62453,-74.02481],[40.62232,-74.02819],[40.62219,-74.02870],[40.62238,-74.02919],[40.62277,-74.02936],[40.62314,-74.02911],[40.62536,-74.02572],[40.62626,-74.02543],[40.62805,-74.02571],[40.63200,-74.02527],[40.63198,-74.02763],[40.63213,-74.02810],[40.63248,-74.02829],[40.63283,-74.02810],[40.63298,-74.02765],[40.63299,-74.02493],[40.63459,-74.02360],[40.63483,-74.02315],[40.63476,-74.02262],[40.63442,-74.02231],[40.63401,-74.02240],[40.63232,-74.02381]]
+  },
+  {
+    id: "bay-ridge-palestinian",
+    name: "Bay Ridge",
+    cuisines: ["Palestinian"],
+    flagAt: [40.6352,-74.0199],
+    polygon: [[40.63506,-74.01901],[40.63117,-74.02137],[40.62808,-74.02264],[40.62603,-74.02303],[40.62228,-74.02448],[40.62191,-74.02486],[40.62186,-74.02548],[40.62216,-74.02596],[40.62262,-74.02602],[40.62633,-74.02459],[40.62831,-74.02423],[40.63012,-74.02349],[40.63032,-74.02737],[40.62886,-74.02834],[40.62862,-74.02872],[40.62865,-74.02921],[40.62894,-74.02954],[40.62932,-74.02950],[40.63098,-74.02839],[40.63411,-74.02702],[40.63440,-74.02669],[40.63442,-74.02619],[40.63417,-74.02582],[40.63379,-74.02578],[40.63120,-74.02692],[40.63100,-74.02313],[40.63554,-74.02049],[40.63587,-74.02005],[40.63587,-74.01943],[40.63553,-74.01900]]
+  },
+  {
+    id: "tompkinsville-sri-lankan",
+    name: "Tompkinsville",
+    cuisines: ["Sri Lankan"],
+    polygon: [[40.63766,-74.07529],[40.62576,-74.07468],[40.62541,-74.07486],[40.62525,-74.07532],[40.62539,-74.07578],[40.62574,-74.07598],[40.63198,-74.07615],[40.63663,-74.07659],[40.63692,-74.07947],[40.63520,-74.08261],[40.63500,-74.08250],[40.63398,-74.08306],[40.63239,-74.08492],[40.63186,-74.08620],[40.63217,-74.08759],[40.63315,-74.08828],[40.63421,-74.08788],[40.63602,-74.08574],[40.63645,-74.08440],[40.63624,-74.08375],[40.63819,-74.08017],[40.63830,-74.07956],[40.63792,-74.07588]]
   }
 ];
 
@@ -425,6 +649,25 @@ function populateCuisineDropdown() {
     option.value = cuisine;
     option.textContent = cuisine;
     cuisineFilter.appendChild(option);
+  });
+}
+
+// Adds any restaurant or area neighbourhood not already listed in index.html.
+function populateNeighbourhoodDropdown() {
+  const names = [
+    ...restaurants.map(restaurant => restaurant.neighbourhood),
+    ...culturalAreas.map(area => area.name)
+  ];
+
+  names.forEach(name => {
+    const listed = Array.from(neighbourhoodFilter.options)
+      .some(option => option.value === name);
+    if (listed) return;
+
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    neighbourhoodFilter.appendChild(option);
   });
 }
 
@@ -545,7 +788,7 @@ function renderCuisineCards() {
       <span class="cuisine-card-flag">${flagMarkup}</span>
       <h3>${escapeHTML(cuisine)}</h3>
       <p>${escapeHTML(info.description)}</p>
-      <p>${count} ${count === 1 ? "restaurant" : "restaurants"}</p>
+      <p>${count === 0 ? "Reviews coming soon" : `${count} ${count === 1 ? "restaurant" : "restaurants"}`}</p>
     `;
 
     card.addEventListener("click", () => {
@@ -649,26 +892,34 @@ function createRestaurantIcon(cuisine) {
   });
 }
 
-function createFlagIcon(cuisine) {
+function createFlagIcon(cuisine, side) {
   const info = cuisineInfo[cuisine];
   if (!info) return null;
 
+  // A left-hand flag is mirrored so two close neighbours stay visible.
+  const isLeft = side === "left";
+  const poleStyle = isLeft ? "left: 31px" : "";
+  const flagStyle = isLeft ? "left: 3px" : "";
+
   const flagMarkup = info.flagImage
-    ? `<img class="community-flag-image tibetan-flag" src="${info.flagImage}" alt="">`
-    : `<span class="community-flag-emoji">${escapeHTML(info.flag)}</span>`;
+    ? `<img class="community-flag-image tibetan-flag" style="${flagStyle}" src="${info.flagImage}" alt="">`
+    : `<span class="community-flag-emoji" style="${flagStyle}">${escapeHTML(info.flag)}</span>`;
 
   return L.divIcon({
     className: "community-flag-icon",
     html: `<div class="community-flag">
-      <span class="community-flag-pole"></span>${flagMarkup}
+      <span class="community-flag-pole" style="${poleStyle}"></span>${flagMarkup}
     </div>`,
     iconSize: [38, 43],
-    iconAnchor: [5, 42]
+    iconAnchor: isLeft ? [33, 42] : [5, 42]
   });
 }
 
 function getFlagPosition(area) {
-  // Place the pole's bottom anchor on the polygon's actual northernmost vertex.
+  if (area.flagAt) return area.flagAt;
+
+  // Used for areas that have no listed restaurant yet. It places the
+  // pole's bottom anchor on the polygon's actual northernmost vertex.
   // The Leaflet icon anchor is [5, 42], matching the pole's left edge and bottom.
   return area.polygon.reduce((northernPoint, point) => {
     return point[0] > northernPoint[0] ? point : northernPoint;
@@ -825,7 +1076,7 @@ function createAreaLayers() {
     });
 
     polygon.bindTooltip(
-      `<strong>${escapeHTML(area.name)}</strong><br>${escapeHTML(cuisine)}`,
+      `<strong>${escapeHTML(area.name)}</strong><br>${escapeHTML(area.label || cuisine)}`,
       { sticky: true, direction: "top" }
     );
 
@@ -917,25 +1168,46 @@ function applyMapFilters() {
     });
   }
 
-  // Show all flags for All cuisines, or only the selected cuisine's flags.
+  // Each flag pole stands on its restaurant's dot. Areas with no listed
+  // restaurant keep a flag at the top of the area.
   if (showFlags.checked) {
+    const addFlag = (position, cuisine, side) => {
+      const icon = createFlagIcon(cuisine, side);
+      if (!icon) return;
+
+      L.marker(position, {
+        icon,
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: -1000 // keeps the dot on top of the pole
+      }).addTo(flagLayer);
+    };
+
+    restaurants.forEach(restaurant => {
+      const cuisineMatches =
+        selectedCuisine === "all" || restaurant.cuisine === selectedCuisine;
+      const neighbourhoodMatches =
+        selectedNeighbourhood === "all" ||
+        restaurant.neighbourhood === selectedNeighbourhood;
+
+      if (cuisineMatches && neighbourhoodMatches) {
+        addFlag([restaurant.lat, restaurant.lng], restaurant.cuisine, restaurant.flagSide);
+      }
+    });
+
     culturalAreas.forEach(area => {
+      const hasRestaurant = restaurants.some(restaurant =>
+        restaurant.neighbourhood === area.name &&
+        area.cuisines.includes(restaurant.cuisine)
+      );
       const cuisineMatches =
         selectedCuisine === "all" || area.cuisines.includes(selectedCuisine);
       const neighbourhoodMatches =
         selectedNeighbourhood === "all" || area.name === selectedNeighbourhood;
 
-      if (!cuisineMatches || !neighbourhoodMatches) return;
-
-      const icon = createFlagIcon(area.cuisines[0]);
-      if (!icon) return;
-
-      L.marker(getFlagPosition(area), {
-        icon,
-        interactive: false,
-        keyboard: false,
-        zIndexOffset: 700
-      }).addTo(flagLayer);
+      if (!hasRestaurant && cuisineMatches && neighbourhoodMatches) {
+        addFlag(getFlagPosition(area), area.cuisines[0]);
+      }
     });
   }
 
@@ -1084,6 +1356,7 @@ mainNav.querySelectorAll("a").forEach(link => {
    --------------------------------------------------------- */
 
 populateCuisineDropdown();
+populateNeighbourhoodDropdown();
 renderCuisineCards();
 renderReviews();
 initialiseMap();
