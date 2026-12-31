@@ -159,6 +159,22 @@ const cuisineInfo = {
     flag: "🇩🇴",
     description: "Mangú, mofongo, chimis and Dominican bakeries.",
     color: "#6a3d9a"
+  },
+  "Trinidadian": {
+    flag: "🇹🇹",
+    description: "Doubles, roti and Trinidad and Tobago street food.",
+    color: "#a3195b"
+  },
+  "Uyghur": {
+    flag: "",
+    flagImage: "https://commons.wikimedia.org/wiki/Special:FilePath/Kokbayraq_flag.svg",
+    description: "Lagman, manti, lamb kebabs and naan.",
+    color: "#556cc9"
+  },
+  "Turkmen": {
+    flag: "🇹🇲",
+    description: "Fitchi meat pies, stews and Turkmen home cooking.",
+    color: "#0f7b52"
   }
 };
 
@@ -463,6 +479,134 @@ const restaurants = [
     priceRange: "$10–20",
     summary: "A Georgian bakery serving freshly made Adjaruli khachapuri near the boardwalk.",
     review: "This Georgian bakery is certainly worth checking out. We recommend the khachapuri, a true Georgian staple: a sort of cheese boat filled with salted white Georgian cheeses like sulguni and imeruli. Theirs is Adjaruli style, the canoe-shaped bread, with the cheese topped with butter and an egg yolk. They make it fresh, so allow around 15 minutes, which is just enough time to walk on the Brighton Beach boardwalk and take in the Atlantic views."
+  },
+  {
+    id: "mei-lai-wah",
+    name: "Mei Lai Wah",
+    cuisine: "Chinese",
+    neighbourhood: "Chinatown",
+    borough: "Manhattan",
+    address: "41 Mott St, New York, NY 10013",
+    lat: 40.715173,
+    lng: -73.998906,
+    price: "$",
+    priceRange: "$1–10",
+    summary: "A very affordable Chinatown bakery that does a few things extremely well, led by its pineapple bun with roast pork.",
+    review: "A very affordable bakery that does a limited number of items extremely well. When I went, I found two items on the menu: the pineapple bun with roast pork and the baked roast pork bun. The pineapple bun is a classic Cantonese creation, pairing a soft, sweet milk-bread bun with a crackly, sugary crust, and here it is filled with savoury char siu barbecue pork. There is no pineapple involved; the name comes from the way the crust looks. The parts of the bun without pork, like the edges, can feel like a dessert, while the middle feels more like a savoury meal. Despite typically not liking it when sweet and savoury things merge, I was a huge fan of this one. The pineapple bun was $3.30 and the regular was $2.75, making it one of the best deals in the city. The bakery has recently gone fairly viral, so there is often a line. The ordering process is partially automated and takes credit cards, often a feature of going viral. Unlike at most places, though, going viral has some upsides here: because of the increased volume, you can count on getting a piping fresh bun. This place is definitely worth checking out."
+  },
+  {
+    id: "hk-wonton-garden",
+    name: "H.K. Wonton Garden",
+    cuisine: "Chinese",
+    neighbourhood: "Chinatown",
+    borough: "Manhattan",
+    address: "79 Mulberry St, New York, NY 10013",
+    lat: 40.716421,
+    lng: -73.999161,
+    price: "$",
+    priceRange: "$10–20",
+    summary: "A massive menu from a small kitchen. Get the classic wonton soup for its light but deeply savoury broth.",
+    review: "This place has a massive menu, despite its relatively small kitchen and dining room. I would definitely recommend the wonton soup. While there are pages and pages of modifications and additions that you can make, my best experience there has been with the classic wonton soup. The broth is what truly sets it apart: it is light, yet deeply salty and savoury. The wontons are flavourful and well put together."
+  },
+  {
+    id: "shanghai-you-garden",
+    name: "Shanghai You Garden",
+    cuisine: "Chinese",
+    neighbourhood: "Flushing",
+    borough: "Queens",
+    address: "135-33 40th Rd, Flushing, NY 11354",
+    lat: 40.758892,
+    lng: -73.830471,
+    flagSide: "left",
+    price: "$",
+    priceRange: "$10–20",
+    summary: "My favourite xiao long bao so far, along with a broad Shanghainese menu in the middle of Flushing.",
+    review: "So far, this has been my favourite xiao long bao, the Shanghainese soup dumpling. The restaurant offers a great selection of Shanghainese cuisine in the middle of Flushing, and I particularly enjoyed the thick-cut noodles with beef. There is a special, permanent dine-in promotion: if you order more than $10, you get a free order of xiao long bao for the table. Because it is one order per table, it stretches much further for a party of two than for a party of ten."
+  },
+  {
+    id: "new-world-mall",
+    name: "New World Mall",
+    cuisine: "Chinese",
+    neighbourhood: "Flushing",
+    borough: "Queens",
+    address: "136-20 Roosevelt Ave, Flushing, NY 11354",
+    lat: 40.759160,
+    lng: -73.829252,
+    alsoServes: ["Uyghur", "Korean"],
+    price: "$",
+    priceRange: "$10–20",
+    summary: "A huge basement food court with Chinese regional cooking, including Xinjiang, plus Taiwanese and Korean food.",
+    review: "New World Mall is a massive mall, with hair salons, clothing shops and grocery stores on levels one and two. In the basement there is a huge food court, with cuisines from many Chinese provinces, including Xinjiang, the home of Uyghur cooking, as well as food from Korea and Taiwan. It is an easy place to try several regional styles in a single visit, and it is definitely worth checking out."
+  },
+  {
+    id: "trini-delite",
+    name: "Trini Delite Roti Shop",
+    cuisine: "Trinidadian",
+    neighbourhood: "South Richmond Hill",
+    borough: "Queens",
+    address: "110-02 Liberty Ave, South Richmond Hill, NY 11419",
+    lat: 40.684226,
+    lng: -73.831883,
+    price: "$",
+    priceRange: "$1–10",
+    summary: "A Trinidadian roti shop where doubles, curried chickpeas between two pieces of fried flatbread, are the thing to get.",
+    review: "This is a roti and doubles shop, and doubles are the thing to get. A classic Trinidadian street food with Indian roots, doubles are curried chickpeas (channa) sandwiched between two soft, deep-fried flatbreads (bara) and finished with chutneys and sauces. You can adjust the toppings to your liking, asking for more of the sweet, savoury, salty or spicy chutneys and sauces."
+  },
+  {
+    id: "village-cafe",
+    name: "Village Cafe",
+    cuisine: "Azerbaijani",
+    neighbourhood: "Brighton Beach",
+    borough: "Brooklyn",
+    address: "1077 Brighton Beach Ave, Brooklyn, NY 11235",
+    lat: 40.578377,
+    lng: -73.957251,
+    price: "$$",
+    priceRange: "$20–40",
+    summary: "Relatively affordable and very tasty Azeri cooking, with a standout chicken tabaka and juicy lulya kebabs.",
+    review: "A relatively affordable and very tasty Azeri restaurant. When we went, they gave us a complimentary soup to start. I am not sure what it was, but it was lemony and had a distinctive dill taste. The chicken tabaka really stood out: chicken that is flattened and pan-fried under a heavy weight for shatteringly crisp skin and juicy meat. It is traditionally a Georgian dish, but it is popular all across the Caucasus. It was crispy, flavourful and succulent. I also enjoyed the chicken lulya kebab, an Azeri favourite. The name comes from the Persian word lula, meaning a tube or barrel, after its shape. It is seasoned with onion, garlic, parsley, sumac, cumin, coriander and paprika. It was flavourful and really juicy; I'm not sure how they got it so juicy."
+  },
+  {
+    id: "kashkar-cafe",
+    name: "Kashkar Cafe",
+    cuisine: "Uyghur",
+    neighbourhood: "Brighton Beach",
+    borough: "Brooklyn",
+    address: "1141 Brighton Beach Ave, Brooklyn, NY 11235",
+    lat: 40.577802,
+    lng: -73.955471,
+    price: "$$",
+    priceRange: "$20–30",
+    summary: "A low-key Uyghur spot for fried manti, naan, lamb kebabs and great lagman.",
+    review: "A low-key Uyghur place. I would recommend the fried manti (dumplings), the non (naan bread) and the lamb kebab; the onions make a great addition to the kebab. The lagman, a Central Asian dish of hand-pulled noodles with meat and vegetables, is also great there."
+  },
+  {
+    id: "fitchi-house",
+    name: "Fitchi House",
+    cuisine: "Turkmen",
+    neighbourhood: "Coney Island",
+    borough: "Brooklyn",
+    address: "1005 Surf Ave, Brooklyn, NY 11224",
+    lat: 40.575687,
+    lng: -73.978343,
+    price: "$",
+    priceRange: "$10–20",
+    summary: "The city's only Turkmen spot, hidden at the back of a steakhouse. Get the fitchi, a juicy baked meat pie.",
+    review: "This is the city's only Turkmen place, and it is literally a hidden gem, emphasis on the hidden. Fitchi House is at the back of a Coney Island steakhouse. Allow five minutes to find it once you get there, and if you get confused, ask the steakhouse staff. It is a small kitchen overlooking a couple of tables, and the chef brings you the food. They could not be more friendly. There were two things on the menu when I went: a beef and onion stew, a soup with bread croutons mixed in, and fitchi. Fitchi is a traditional Turkmen baked meat pie; theirs has unleavened wheat dough wrapped around a juicy filling of chopped beef and seasonings, and it is definitely worth getting. You eat the meal with a painted, very circular wooden spoon. The restaurant was incredibly cool, and the experience was irreplaceable."
+  },
+  {
+    id: "stolovaya",
+    name: "Stolovaya",
+    cuisine: "Russian",
+    neighbourhood: "Gravesend",
+    borough: "Brooklyn",
+    address: "813 Avenue U, Brooklyn, NY 11223",
+    lat: 40.598312,
+    lng: -73.962577,
+    price: "$$",
+    priceRange: "$20–30",
+    summary: "A community pillar since 2000, styled like a Soviet canteen. The Siberian pelmeni are always a great choice.",
+    review: "Stolovaya is a Russian restaurant and a community pillar, open since 2000. The name translates to dining room, or canteen, in Russian, and it is made to look like a Soviet-era canteen. The Siberian pelmeni are always a great choice. You can also get some dishes with more unusual meats, such as rabbit. PETA, beware."
   }
 ];
 
@@ -776,6 +920,14 @@ function escapeHTML(value) {
 }
 
 
+// A restaurant may list extra cuisines in alsoServes (a food court,
+// for example), so that it shows up under each of them.
+function servesCuisine(restaurant, cuisine) {
+  return restaurant.cuisine === cuisine ||
+    (restaurant.alsoServes || []).includes(cuisine);
+}
+
+
 /* ---------------------------------------------------------
    5. POPULATE THE CUISINE DROPDOWN
    The list is generated from cuisineInfo, not hard-coded
@@ -838,6 +990,7 @@ function getVisibleRestaurants() {
       !searchTerm ||
       restaurant.name.toLowerCase().includes(searchTerm) ||
       restaurant.cuisine.toLowerCase().includes(searchTerm) ||
+      (restaurant.alsoServes || []).join(" ").toLowerCase().includes(searchTerm) ||
       restaurant.neighbourhood.toLowerCase().includes(searchTerm) ||
       restaurant.summary.toLowerCase().includes(searchTerm) ||
       restaurant.review.toLowerCase().includes(searchTerm);
@@ -886,10 +1039,10 @@ function renderReviews() {
     });
   } else {
     const selectedRestaurants = visibleRestaurants.filter(
-      restaurant => restaurant.cuisine === selectedCuisine
+      restaurant => servesCuisine(restaurant, selectedCuisine)
     );
     const otherRestaurants = visibleRestaurants.filter(
-      restaurant => restaurant.cuisine !== selectedCuisine
+      restaurant => !servesCuisine(restaurant, selectedCuisine)
     );
 
     if (selectedRestaurants.length > 0) {
@@ -919,7 +1072,7 @@ function renderCuisineCards() {
   cuisineGrid.innerHTML = "";
 
   Object.entries(cuisineInfo).forEach(([cuisine, info]) => {
-    const count = restaurants.filter(item => item.cuisine === cuisine).length;
+    const count = restaurants.filter(item => servesCuisine(item, cuisine)).length;
 
     const card = document.createElement("button");
     card.type = "button";
@@ -974,7 +1127,7 @@ function openReview(restaurantId) {
   modalTitle.textContent = restaurant.name;
   modalMeta.textContent = `${restaurant.neighbourhood} · ${restaurant.borough}`;
   modalCuisine.textContent =
-    `${restaurant.price} · ${restaurant.priceRange} per person (estimate) · ${restaurant.cuisine}`;
+    `${restaurant.price} · ${restaurant.priceRange} per person (estimate) · ${[restaurant.cuisine, ...(restaurant.alsoServes || [])].join(", ")}`;
   modalReview.textContent = restaurant.review;
 
   reviewModal.classList.add("is-open");
@@ -1358,8 +1511,8 @@ function applyMapFilters() {
           selectedNeighbourhood === "all" ||
           restaurant.neighbourhood === selectedNeighbourhood;
 
-        if (restaurant.cuisine === selectedCuisine && neighbourhoodMatches) {
-          addFlag([restaurant.lat, restaurant.lng], restaurant.cuisine, restaurant.flagSide);
+        if (servesCuisine(restaurant, selectedCuisine) && neighbourhoodMatches) {
+          addFlag([restaurant.lat, restaurant.lng], selectedCuisine, restaurant.flagSide);
         }
       });
     }
@@ -1369,7 +1522,7 @@ function applyMapFilters() {
   if (showRestaurants.checked) {
     restaurants.forEach(restaurant => {
       const cuisineMatches =
-        selectedCuisine === "all" || restaurant.cuisine === selectedCuisine;
+        selectedCuisine === "all" || servesCuisine(restaurant, selectedCuisine);
       const neighbourhoodMatches =
         selectedNeighbourhood === "all" ||
         restaurant.neighbourhood === selectedNeighbourhood;
