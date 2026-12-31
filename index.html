@@ -1,3 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ed">
+  <meta name="description" content="The Borough Atlas: a culinary geography of New York City, told through its neighbourhoods, restaurants and communities.">
+  <title>The Borough Atlas | New York City</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css">
+
+  <script type="importmap">
+    {
+      "imports": {
+        "leaflet": "https://esm.sh/leaflet@1.9.4",
+        "maplibre-gl": "https://esm.sh/maplibre-gl@5.6.1"
+      }
+    }
+  </script>
   <script>
     (function () {
       var found = [];
@@ -27,3 +50,68 @@
       });
     })();
   </script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="#top" aria-label="The Borough Atlas home">
+      <span class="wordmark-small">New York City</span>
+      <span class="wordmark-main">The Borough Atlas</span>
+    </a>
+    <button class="mobile-menu-button" id="mobile-menu-button" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Toggle navigation">☰</button>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <a href="#map-section">Explore map</a>
+      <a href="#cuisines">Cuisines</a>
+      <a href="#about">About us</a>
+      <a href="#reviews">Reviews</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="map-section" id="map-section">
+      <div class="map-heading">
+        <div>
+          <p class="eyebrow">An atlas of New York's food and communities</p>
+          <h1>Explore the city.</h1>
+        </div>
+        <button class="text-button" id="print-map-button" type="button">Print map ↗</button>
+      </div>
+
+      <div class="map-layout">
+        <aside class="map-sidebar">
+          <div class="sidebar-intro">
+            <p class="eyebrow">The boroughs</p>
+            <h2>A city of neighbourhoods</h2>
+            <p>Explore the restaurants, cuisines and communities that give New York its character.</p>
+          </div>
+
+          <div class="filter-group">
+            <label for="cuisine-filter">Explore by cuisine</label>
+            <select id="cuisine-filter">
+              <option value="all">All cuisines</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="neighbourhood-filter">Explore by neighbourhood</label>
+            <select id="neighbourhood-filter">
+              <option value="all">All neighbourhoods</option>
+              <option value="Chinatown">Chinatown</option>
+              <option value="Flushing">Flushing</option>
+              <option value="Bensonhurst">Bensonhurst</option>
+              <option value="Sunset Park">Sunset Park</option>
+              <option value="Sunnyside">Sunnyside</option>
+              <option value="Astoria">Astoria</option>
+              <option value="Fordham">Fordham</option>
+              <option value="Steinway">Steinway</option>
+              <option value="Van Nest">Van Nest</option>
+              <option value="Jackson Heights">Jackson Heights</option>
+            </select>
+          </div>
+
+          <div class="map-layers">
+            <p class="eyebrow">Map layers</p>
+            <label class="toggle-row"><span>Community areas</span><input id="show-enclaves" type="checkbox" checked><span class="toggle-mark" aria-hidden="true"></span></label>
+            <label class="toggle-row"><span>Community flags</span><input id="show-flags" type="checkbox" checked><span class="toggle-mark" aria-hidden="true"></span></label>
+            <label class="toggle-row"><span>Restaurants</span><input id="show-restaurants" type="checkbox" checked><span class="toggle-mark" aria-hidden="true"></span></label>
+            <label class="toggle-row"><span>Subway lines</span><input id="show-subway" type="checkbox"><span class="toggle-mark" aria-hidden="true"></span></label>
+            <label class="toggle-row"><span>Bus routes</span><input id="show-bus"
