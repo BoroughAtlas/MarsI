@@ -144,7 +144,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .map-frame { min-width: 0; min-height: 620px; position: relative; background: #e8e8df; }
-#map { width: 100%; height: 620px; z-index: 1; background: #e8e8df; }
+#map { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; background: #e8e8df; }
 .map-fallback {
   position: absolute; z-index: 600; inset: 0; padding: 40px;
   display: grid; place-items: center; text-align: center;
